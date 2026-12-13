@@ -247,6 +247,14 @@ function batalEdit() {
   document.getElementById('chkHapusFoto').checked = false;
 }
 
+function hapusFileStorage(url) {
+  if (!url) return Promise.resolve();
+  const bagian = url.split('/bukti-jurnal/');
+  if (bagian.length < 2) return Promise.resolve();
+  const namaFile = decodeURIComponent(bagian[1]);
+  return db.storage.from('bukti-jurnal').remove([namaFile]);
+}
+
 async function simpanJurnal() {
   const namaPegawai = document.getElementById('namaPegawai').value.trim();
   const pinPegawai = document.getElementById('pinPegawai').value.trim();
@@ -272,12 +280,20 @@ async function simpanJurnal() {
   try {
     let fotoUrl = editId ? (hapusFotoLama ? null : editOldFoto) : null;
     const file = fileInput.files.item(0);
+
+    if (editId && hapusFotoLama && editOldFoto) {
+      await hapusFileStorage(editOldFoto);
+    }
+
     if (file) {
       btn.innerText = 'Mengompres & Upload Foto...';
       const compressed = await kompresGambar(file);
       const name = Date.now() + '_' + Math.random().toString(36).substring(2, 7) + '.jpg';
       const upRes = await db.storage.from('bukti-jurnal').upload(name, compressed, { contentType: 'image/jpeg' });
       if (upRes.error) throw upRes.error;
+      if (editId && editOldFoto && !hapusFotoLama) {
+        await hapusFileStorage(editOldFoto);
+      }
       fotoUrl = db.storage.from('bukti-jurnal').getPublicUrl(name).data.publicUrl;
     }
 
@@ -301,7 +317,11 @@ async function simpanJurnal() {
 }
 
 async function hapusJurnal(id) {
-  if (!confirm('Hapus catatan ini?')) return;
+  if (!confirm('Hapus catatan beserta foto buktinya?')) return;
+  const item = semuaData.find(function(d) { return d.id === id; });
+  if (item && item.foto_url) {
+    await hapusFileStorage(item.foto_url);
+  }
   const res = await db.from('jurnal').delete().eq('id', id);
   if (res.error) alert('Gagal: ' + res.error.message); else muatJurnal();
 }
@@ -318,7 +338,8 @@ function exportCsv() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-a.download = 'Jurnal_Kegiatan_' + (document.getElementById('filterBulan').value || 'Semua') + '.csv';
-a.click();
+  a.download = 'Jurnal_Kegiatan_' + (document.getElementById('filterBulan').value || 'Semua') + '.csv';
+  a.click();
 }
+
 muatJurnal();
