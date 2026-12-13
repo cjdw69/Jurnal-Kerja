@@ -88,7 +88,6 @@
   </div>
 
   <div class="card">
-    <!-- Header Khusus Cetak PDF -->
     <div class="kop-laporan">
       <div class="kop-judul">
         LAPORAN JURNAL KEGIATAN<br>
@@ -110,23 +109,21 @@
       </table>
     </div>
 
-    <!-- Toolbar Layar -->
     <div class="toolbar">
       <h3>Daftar Jurnal Kegiatan</h3>
       <div class="toolbar-actions">
         <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
-        <input type="text" id="tglTtdInput" value="9 Desember 2026" placeholder="Tanggal TTD (mis: 30 Nov 2026)" title="Tanggal Tanda Tangan">
+        <input type="text" id="tglTtdInput" value="13 Desember 2026" placeholder="Tanggal TTD" title="Tanggal Tanda Tangan">
         <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
       </div>
     </div>
 
-    <!-- Tabel Data -->
     <div class="table-wrapper">
       <table class="tabel-jurnal">
         <thead>
           <tr>
             <th>No</th>
-            <th style="width: 135px;">Hari/Tanggal</th>
+            <th style="width: 145px;">Hari/Tanggal</th>
             <th>Deskripsi Kegiatan</th>
             <th>Status</th>
             <th>Foto</th>
@@ -138,7 +135,6 @@
       </table>
     </div>
 
-    <!-- Blok Tanda Tangan Khusus Cetak PDF -->
     <div class="ttd-laporan">
       <div class="ttd-box">
         Mengetahui,<br>
@@ -148,7 +144,7 @@
         NIP. 196905122014072001
       </div>
       <div class="ttd-box">
-        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">9 Desember 2026</span><br>
+        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">13 Desember 2026</span><br>
         Operator Layanan Operasional
         <div class="ttd-space"></div>
         <strong>Eko Anang Setiawan</strong><br>
@@ -186,7 +182,15 @@
         .order('created_at', { ascending: true });
 
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Gagal memuat data: ${error.message}</td></tr>`;
+        tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.style.color = 'red';
+        td.style.textAlign = 'center';
+        td.textContent = 'Gagal memuat data: ' + error.message;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
@@ -197,6 +201,7 @@
     function tampilkanJurnal() {
       const tbody = document.getElementById('tbodyJurnal');
       const bulanDipilih = document.getElementById('filterBulan').value;
+      tbody.innerHTML = '';
 
       let dataTampil = semuaDataJurnal;
       if (bulanDipilih) {
@@ -204,12 +209,17 @@
       }
 
       if (dataTampil.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="loading">Belum ada catatan jurnal untuk periode ini.</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'loading';
+        td.textContent = 'Belum ada catatan jurnal untuk periode ini.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      tbody.innerHTML = dataTampil.map((item, index) => {
-        // Pisahkan status jika tersimpan di awal teks [Status]
+      dataTampil.forEach((item, index) => {
         let statusText = 'Selesai';
         let deskripsiBersih = item.kegiatan;
         if (deskripsiBersih.startsWith('[Proses] ')) {
@@ -217,9 +227,3 @@
           deskripsiBersih = deskripsiBersih.replace('[Proses] ', '');
         } else if (deskripsiBersih.startsWith('[Selesai] ')) {
           statusText = 'Selesai';
-          deskripsiBersih = deskripsiBersih.replace('[Selesai] ', '');
-        }
-
-        return `
-          <tr>
-            <td>${index + 1}</td>
