@@ -5,31 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Jurnal Kegiatan - UPT SD Negeri Bacem 02</title>
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; max-width: 850px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
+    body { font-family: Arial, sans-serif; max-width: 850px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
     h2, h3 { margin-top: 0; color: #8b0000; }
     label { display: block; margin-top: 12px; font-weight: 600; font-size: 14px; }
     input, textarea, select, button { width: 100%; padding: 10px 12px; margin-top: 5px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
     .row-input { display: flex; gap: 12px; }
     .row-input > div { flex: 1; }
-    button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; transition: background 0.2s; }
+    button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; }
     button:hover { background: #6b0000; }
     button:disabled { background: #b88a8a; cursor: not-allowed; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
     .toolbar h3 { margin: 0; }
     .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .toolbar-actions input[type="month"], .toolbar-actions input[type="text"] { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
+    .toolbar-actions input { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
     .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
-    .btn-cetak:hover { background: #157347; }
     .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 8px; font-size: 11px; margin-top: 6px; border-radius: 4px; border: 1px solid #f5c2c7; }
-    .btn-hapus:hover { background: #ffd8d3; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
-
-    .kop-laporan { display: none; }
-    .ttd-laporan { display: none; }
+    .kop-laporan, .ttd-laporan { display: none; }
     .table-wrapper { overflow-x: auto; }
     table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    table.tabel-jurnal th { background-color: #8b0000; color: white; padding: 10px 8px; text-align: left; font-weight: bold; }
+    table.tabel-jurnal th { background-color: #8b0000; color: white; padding: 10px 8px; text-align: left; }
     table.tabel-jurnal th:first-child, table.tabel-jurnal td:first-child { text-align: center; width: 35px; }
     table.tabel-jurnal th:nth-child(4), table.tabel-jurnal td:nth-child(4) { text-align: center; width: 75px; }
     table.tabel-jurnal th:last-child, table.tabel-jurnal td:last-child { text-align: center; width: 95px; }
@@ -37,16 +33,15 @@
     table.tabel-jurnal tr:nth-child(even) { background-color: #fafafa; }
     .foto-thumb { width: 75px; height: 55px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; display: block; margin: 0 auto; }
     .deskripsi-cell { white-space: pre-wrap; line-height: 1.4; }
-
     @media print {
       @page { size: A4 portrait; margin: 15mm 12mm; }
       body { background: white; margin: 0; padding: 0; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print, .toolbar, .btn-hapus { display: none !important; }
-      .card { box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+      .card { box-shadow: none; padding: 0; margin: 0; }
       .kop-laporan { display: block; margin-bottom: 15px; }
-      .kop-judul { text-align: center; color: #8b0000; font-size: 16px; font-weight: bold; line-height: 1.35; margin-bottom: 14px; text-transform: uppercase; }
+      .kop-judul { text-align: center; color: #8b0000; font-size: 16px; font-weight: bold; line-height: 1.35; margin-bottom: 14px; }
       .identitas-table { font-size: 12px; border-collapse: collapse; margin-bottom: 10px; }
-      .identitas-table td { padding: 2px 6px 2px 0; vertical-align: top; }
+      .identitas-table td { padding: 2px 6px 2px 0; }
       table.tabel-jurnal { font-size: 11px; }
       table.tabel-jurnal th { background-color: #8b0000 !important; color: white !important; padding: 8px 6px; }
       table.tabel-jurnal td { padding: 7px 6px; border-bottom: 1px solid #ddd; }
@@ -59,69 +54,51 @@
   </style>
 </head>
 <body>
-
   <div class="card no-print">
     <h2>Input Jurnal Kegiatan</h2>
     <div class="row-input">
       <div>
-        <label for="tanggal">Hari / Tanggal Kegiatan</label>
+        <label>Hari / Tanggal Kegiatan</label>
         <input type="date" id="tanggal" required>
       </div>
       <div>
-        <label for="status">Status</label>
+        <label>Status</label>
         <select id="status">
           <option value="Selesai">Selesai</option>
           <option value="Proses">Proses</option>
         </select>
       </div>
     </div>
-
-    <label for="kegiatan">Deskripsi Kegiatan</label>
+    <label>Deskripsi Kegiatan</label>
     <textarea id="kegiatan" rows="3" placeholder="Tulis rincian kegiatan..." required></textarea>
-
-    <label for="foto">Foto Bukti Kegiatan</label>
+    <label>Foto Bukti Kegiatan</label>
     <input type="file" id="foto" accept="image/*">
-
     <button id="btnSimpan">Simpan Jurnal</button>
   </div>
 
   <div class="card">
     <div class="kop-laporan">
-      <div class="kop-judul">
-        LAPORAN JURNAL KEGIATAN<br>
-        TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN
-      </div>
+      <div class="kop-judul">LAPORAN JURNAL KEGIATAN<br>TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN</div>
       <table class="identitas-table">
-        <tr>
-          <td style="width: 110px;">Unit Kerja</td>
-          <td>: UPT SD Negeri Bacem 02</td>
-        </tr>
-        <tr>
-          <td>Nama Petugas</td>
-          <td>: Eko Anang Setiawan</td>
-        </tr>
-        <tr>
-          <td>Jabatan</td>
-          <td>: Operator Layanan Operasional</td>
-        </tr>
+        <tr><td style="width:110px;">Unit Kerja</td><td>: UPT SD Negeri Bacem 02</td></tr>
+        <tr><td>Nama Petugas</td><td>: Eko Anang Setiawan</td></tr>
+        <tr><td>Jabatan</td><td>: Operator Layanan Operasional</td></tr>
       </table>
     </div>
-
     <div class="toolbar">
       <h3>Daftar Jurnal Kegiatan</h3>
       <div class="toolbar-actions">
-        <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
-        <input type="text" id="tglTtdInput" value="13 Desember 2026" placeholder="Tanggal TTD" title="Tanggal Tanda Tangan">
+        <input type="month" id="filterBulan" title="Pilih Bulan">
+        <input type="text" id="tglTtdInput" value="13 Desember 2026" title="Tanggal TTD">
         <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
       </div>
     </div>
-
     <div class="table-wrapper">
       <table class="tabel-jurnal">
         <thead>
           <tr>
             <th>No</th>
-            <th style="width: 145px;">Hari/Tanggal</th>
+            <th style="width:145px;">Hari/Tanggal</th>
             <th>Deskripsi Kegiatan</th>
             <th>Status</th>
             <th>Foto</th>
@@ -132,98 +109,86 @@
         </tbody>
       </table>
     </div>
-
     <div class="ttd-laporan">
       <div class="ttd-box">
-        Mengetahui,<br>
-        Kepala Sekolah
+        Mengetahui,<br>Kepala Sekolah
         <div class="ttd-space"></div>
-        <strong>Tutik Suliyani, S.Pd.</strong><br>
-        NIP. 196905122014072001
+        <strong>Tutik Suliyani, S.Pd.</strong><br>NIP. 196905122014072001
       </div>
       <div class="ttd-box">
-        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">13 Desember 2026</span><br>
-        Operator Layanan Operasional
+        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">13 Desember 2026</span><br>Operator Layanan Operasional
         <div class="ttd-space"></div>
-        <strong>Eko Anang Setiawan</strong><br>
-        NIP/NIPPPK. 198607182025211076
+        <strong>Eko Anang Setiawan</strong><br>NIP/NIPPPK. 198607182025211076
       </div>
     </div>
   </div>
 
   <script type="module">
-    const cdnHost = 'esm.sh';
-    const pkgPath = '/@supabase/supabase-js@2';
-    const { createClient } = await import('https://' + cdnHost + pkgPath);
-
-    const projectId = 'ciyyfihhmfooifahzmql';
-    const supabaseUrl = 'https://' + projectId + '.supabase.co';
-    const supabaseKey = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
-    const db = createClient(supabaseUrl, supabaseKey);
-
-    let semuaDataJurnal = [];
+    const { createClient } = await import('https://esm.sh');
+    const db = createClient('https://supabase.co', 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi');
+    let semuaData = [];
 
     document.getElementById('tanggal').valueAsDate = new Date();
-    document.getElementById('btnSimpan').addEventListener('click', simpanJurnal);
-    document.getElementById('filterBulan').addEventListener('change', tampilkanJurnal);
-    document.getElementById('btnCetak').addEventListener('click', function() {
+    document.getElementById('btnSimpan').onclick = simpanJurnal;
+    document.getElementById('filterBulan').onchange = tampilkanJurnal;
+    document.getElementById('btnCetak').onclick = () => {
       document.getElementById('tglTtdCetak').innerText = document.getElementById('tglTtdInput').value || '....................';
       window.print();
-    });
+    };
 
     async function muatJurnal() {
       const tbody = document.getElementById('tbodyJurnal');
-      const { data, error } = await db
-        .from('jurnal')
-        .select('*')
-        .order('tanggal', { ascending: true })
-        .order('created_at', { ascending: true });
-
+      const { data, error } = await db.from('jurnal').select('*').order('tanggal', { ascending: true }).order('created_at', { ascending: true });
       if (error) {
-        tbody.innerHTML = '';
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 5;
-        td.style.color = 'red';
-        td.style.textAlign = 'center';
-        td.textContent = 'Gagal memuat data: ' + error.message;
-        tr.appendChild(td);
-        tbody.appendChild(tr);
+        tbody.innerHTML = '<tr><td colspan="5" style="color:red;text-align:center;">Gagal memuat: ' + error.message + '</td></tr>';
         return;
       }
-
-      semuaDataJurnal = data || [];
+      semuaData = data || [];
       tampilkanJurnal();
     }
 
     function tampilkanJurnal() {
       const tbody = document.getElementById('tbodyJurnal');
-      const bulanDipilih = document.getElementById('filterBulan').value;
+      const bulan = document.getElementById('filterBulan').value;
       tbody.innerHTML = '';
+      const list = bulan ? semuaData.filter(d => d.tanggal.startsWith(bulan)) : semuaData;
 
-      let dataTampil = semuaDataJurnal;
-      if (bulanDipilih) {
-        dataTampil = semuaDataJurnal.filter(function(item) {
-          return item.tanggal.startsWith(bulanDipilih);
-        });
-      }
-
-      if (dataTampil.length === 0) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 5;
-        td.className = 'loading';
-        td.textContent = 'Belum ada catatan jurnal untuk periode ini.';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="loading">Belum ada catatan jurnal untuk periode ini.</td></tr>';
         return;
       }
 
-      dataTampil.forEach(function(item, index) {
-        let statusText = 'Selesai';
-        let deskripsiBersih = item.kegiatan;
-        if (deskripsiBersih.startsWith('[Proses] ')) {
-          statusText = 'Proses';
-          deskripsiBersih = deskripsiBersih.replace('[Proses] ', '');
-        } else if (deskripsiBersih.startsWith('[Selesai] ')) {
-          statusText = 'Selesai';
+      list.forEach((item, idx) => {
+        let status = 'Selesai';
+        let teks = item.kegiatan;
+        if (teks.startsWith('[Proses] ')) {
+          status = 'Proses';
+          teks = teks.slice(9);
+        }
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td'); td1.textContent = idx + 1;
+        const td2 = document.createElement('td'); td2.textContent = new Date(item.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        const td3 = document.createElement('td'); td3.className = 'deskripsi-cell';
+        const span = document.createElement('span'); span.textContent = teks;
+        const btn = document.createElement('button'); btn.className = 'btn-hapus'; btn.textContent = 'Hapus';
+        btn.onclick = () => hapusJurnal(item.id);
+        td3.append(span, document.createElement('br'), btn);
+
+        const td4 = document.createElement('td'); td4.textContent = status;
+        const td5 = document.createElement('td');
+        if (item.foto_url) {
+          const a = document.createElement('a'); a.href = item.foto_url; a.target = '_blank';
+          const img = document.createElement('img'); img.src = item.foto_url; img.className = 'foto-thumb';
+          a.appendChild(img); td5.appendChild(a);
+        } else {
+          td5.textContent = '-';
+        }
+        tr.append(td1, td2, td3, td4, td5);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function simpanJurnal() {
+      const tanggal = document.getElementById('tanggal').value;
+      const status = document.getElementById('status').value;
+      const raw = document.getElementById('kegiatan').value.trim();
