@@ -51,6 +51,7 @@ profilFields.forEach(function(id) {
   });
 });
 
+document.getElementById('lokasi').value = localStorage.getItem('jurnal_lastLokasi') || document.getElementById('unitKerja').value || '';
 document.getElementById('tanggal').valueAsDate = new Date();
 document.getElementById('btnSimpan').onclick = simpanJurnal;
 document.getElementById('filterBulan').onchange = tampilkanJurnal;
@@ -71,21 +72,23 @@ async function muatJurnal() {
   const tbody = document.getElementById('tbodyJurnal');
   const res = await db.from('jurnal').select('*').order('tanggal', { ascending: true }).order('created_at', { ascending: true });
   if (res.error) {
-    tbody.innerHTML = '<tr><td colspan="5" style="color:red;text-align:center;">Gagal memuat: ' + res.error.message + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="color:red;text-align:center;">Gagal memuat: ' + res.error.message + '</td></tr>';
     return;
   }
   semuaData = res.data || [];
   tampilkanJurnal();
 }
-
 function parseItem(item) {
   let teks = item.kegiatan || '';
   let user = '';
+  let lokasi = '-';
   let status = 'Selesai';
   const userMatch = teks.match(/^\[\[USR:(.*?)\]\]/);
   if (userMatch) { user = userMatch[1]; teks = teks.slice(userMatch[0].length); }
+  const lokMatch = teks.match(/^\[\[LOK:(.*?)\]\]/);
+  if (lokMatch) { lokasi = lokMatch[1] || '-'; teks = teks.slice(lokMatch[0].length); }
   if (teks.startsWith('[Proses] ')) { status = 'Proses'; teks = teks.slice(9); }
-  return { id: item.id, tanggal: item.tanggal, foto_url: item.foto_url, user: user, status: status, teks: teks };
+  return { id: item.id, tanggal: item.tanggal, foto_url: item.foto_url, user: user, lokasi: lokasi, status: status, teks: teks };
 }
 
 function tampilkanJurnal() {
@@ -94,39 +97,98 @@ function tampilkanJurnal() {
   const aktifUser = document.getElementById('namaPegawai').value.trim().toLowerCase();
   tbody.innerHTML = '';
 
-  const list = semuaData.map(parseItem).filter(function(d) {
+  const filtered = semuaData.map(parseItem).filter(function(d) {
     const cocokBulan = bulan ? d.tanggal.startsWith(bulan) : true;
     const cocokUser = aktifUser ? (d.user.toLowerCase() === aktifUser || d.user === '') : true;
     return cocokBulan && cocokUser;
   });
 
-  const acuanBulan = bulan || (list.length > 0 ? list[list.length - 1].tanggal.slice(0, 7) : '');
+  const acuanBulan = bulan || (filtered.length > 0 ? filtered[filtered.length - 1].tanggal.slice(0, 7) : '');
   const tglOtomatis = hitungTanggalTtd(acuanBulan);
   document.getElementById('outTglTtd').textContent = tglOtomatis;
   document.getElementById('previewTtd').textContent = 'TTD: Blitar, ' + tglOtomatis;
 
-  if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="loading">Belum ada catatan jurnal untuk pegawai/periode ini.</td></tr>';
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="loading">Belum ada catatan jurnal untuk pegawai/periode ini.</td></tr>';
     return;
   }
 
-  list.forEach(function(item, idx) {
+  const grupTanggal = [];
+  const mapTanggal = {};
+  filtered.forEach(function(item) {
+    if (!mapTanggal[item.tanggal]) {
+      mapTanggal[item.tanggal] = { tanggal: item.tanggal, items: [] };
+      grupTanggal.push(mapTanggal[item.tanggal]);
+    }
+    mapTanggal[item.tanggal].items.push(item);
+  });
+
+  grupTanggal.forEach(function(grup, idx) {
     const tr = document.createElement('tr');
-    const td1 = document.createElement('td'); td1.textContent = idx + 1;
-    const td2 = document.createElement('td'); td2.textContent = new Date(item.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-    const td3 = document.createElement('td'); td3.className = 'deskripsi-cell';
-    const span = document.createElement('span'); span.textContent = item.teks;
-    const btn = document.createElement('button'); btn.className = 'btn-hapus'; btn.textContent = 'Hapus';
-    btn.onclick = function() { hapusJurnal(item.id); };
-    td3.append(span, document.createElement('br'), btn);
-    const td4 = document.createElement('td'); td4.textContent = item.status;
-    const td5 = document.createElement('td');
-    if (item.foto_url) {
-      const a = document.createElement('a'); a.href = item.foto_url; a.target = '_blank';
-      const img = document.createElement('img'); img.src = item.foto_url; img.className = 'foto-thumb';
-      a.appendChild(img); td5.appendChild(a);
-    } else { td5.textContent = '-'; }
-    tr.append(td1, td2, td3, td4, td5);
+    const multi = grup.items.length > 1;
+
+    const tdNo = document.createElement('td');
+    tdNo.textContent = idx + 1;
+
+    const tdTgl = document.createElement('td');
+    tdTgl.textContent = new Date(grup.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+    const tdDesc = document.createElement('td');
+    const tdLok = document.createElement('td');
+    const tdStatus = document.createElement('td');
+    const tdFoto = document.createElement('td');
+    const fotoWrap = document.createElement('div');
+    fotoWrap.className = 'foto-wrap';
+
+    const lokasiUnik = [...new Set(grup.items.map(function(i) { return i.lokasi; }))];
+    const statusUnik = [...new Set(grup.items.map(function(i) { return i.status; }))];
+
+    grup.items.forEach(function(it, i) {
+      const prefix = multi ? (i + 1) + '. ' : '';
+
+      const divD = document.createElement('div');
+      divD.className = 'item-baris';
+      const spD = document.createElement('span');
+      spD.textContent = prefix + it.teks;
+      const btn = document.createElement('button');
+      btn.className = 'btn-hapus';
+      btn.textContent = 'Hapus';
+      btn.onclick = function() { hapusJurnal(it.id); };
+      divD.append(spD, btn);
+      tdDesc.appendChild(divD);
+
+      if (lokasiUnik.length > 1) {
+        const divL = document.createElement('div');
+        divL.className = 'item-baris';
+        divL.textContent = prefix + it.lokasi;
+        tdLok.appendChild(divL);
+      }
+
+      if (statusUnik.length > 1) {
+        const divS = document.createElement('div');
+        divS.className = 'item-baris';
+        divS.textContent = prefix + it.status;
+        tdStatus.appendChild(divS);
+      }
+
+      if (it.foto_url) {
+        const a = document.createElement('a');
+        a.href = it.foto_url;
+        a.target = '_blank';
+        const img = document.createElement('img');
+        img.src = it.foto_url;
+        img.className = 'foto-thumb';
+        a.appendChild(img);
+        fotoWrap.appendChild(a);
+      }
+    });
+
+    if (lokasiUnik.length === 1) tdLok.textContent = lokasiUnik[0];
+    if (statusUnik.length === 1) tdStatus.textContent = statusUnik[0];
+    if (fotoWrap.children.length > 0) tdFoto.appendChild(fotoWrap);
+    else tdFoto.textContent = '-';
+
+    tr.append(tdNo, tdTgl, tdDesc, tdLok, tdStatus, tdFoto);
     tbody.appendChild(tr);
   });
 }
@@ -134,6 +196,7 @@ function tampilkanJurnal() {
 async function simpanJurnal() {
   const namaPegawai = document.getElementById('namaPegawai').value.trim();
   const tanggal = document.getElementById('tanggal').value;
+  const lokasi = document.getElementById('lokasi').value.trim() || '-';
   const status = document.getElementById('status').value;
   const raw = document.getElementById('kegiatan').value.trim();
   const fileInput = document.getElementById('foto');
@@ -142,8 +205,9 @@ async function simpanJurnal() {
   if (!namaPegawai) { alert('Isi Nama Pegawai terlebih dahulu pada menu Identitas Pegawai!'); return; }
   if (!tanggal || !raw) { alert('Tanggal dan Deskripsi wajib diisi!'); return; }
 
-  const prefixUser = '[[USR:' + namaPegawai + ']]';
-  const kegiatan = prefixUser + (status === 'Proses' ? '[Proses] ' + raw : raw);
+  localStorage.setItem('jurnal_lastLokasi', lokasi);
+  const tag = '[[USR:' + namaPegawai + ']][[LOK:' + lokasi + ']]';
+  const kegiatan = tag + (status === 'Proses' ? '[Proses] ' + raw : raw);
   btn.disabled = true; btn.innerText = 'Menyimpan...';
 
   try {
@@ -172,4 +236,3 @@ async function hapusJurnal(id) {
 }
 
 muatJurnal();
-
