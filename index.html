@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Jurnal Kegiatan - Tendik</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 850px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
     h2, h3 { margin-top: 0; color: #8b0000; margin-bottom: 12px; font-size: 18px; }
     label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; }
     input, textarea, select, button { width: 100%; padding: 9px 11px; margin-top: 4px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 650px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 16px; cursor: pointer; }
     button:hover { background: #6b0000; }
     button:disabled { background: #b88a8a; cursor: not-allowed; }
@@ -21,36 +22,45 @@
     .toolbar-actions input { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
     .info-ttd { font-size: 12px; color: #555; background: #f8f9fa; padding: 6px 10px; border-radius: 6px; border: 1px solid #e0e0e0; }
     .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
-    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 8px; font-size: 11px; margin-top: 6px; border-radius: 4px; border: 1px solid #f5c2c7; }
+    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 2px 7px; font-size: 11px; margin-left: 6px; border-radius: 4px; border: 1px solid #f5c2c7; vertical-align: middle; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
     .kop-laporan, .ttd-laporan { display: none; }
     .table-wrapper { overflow-x: auto; }
+
+    /* Tabel Garis Penuh */
     table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    table.tabel-jurnal th { background-color: #8b0000; color: white; padding: 10px 8px; text-align: left; }
-    table.tabel-jurnal th:first-child, table.tabel-jurnal td:first-child { text-align: center; width: 35px; }
-    table.tabel-jurnal th:nth-child(4), table.tabel-jurnal td:nth-child(4) { text-align: center; width: 75px; }
-    table.tabel-jurnal th:last-child, table.tabel-jurnal td:last-child { text-align: center; width: 95px; }
-    table.tabel-jurnal td { padding: 10px 8px; border-bottom: 1px solid #e0e0e0; vertical-align: middle; }
-    table.tabel-jurnal tr:nth-child(even) { background-color: #fafafa; }
-    .foto-thumb { width: 75px; height: 55px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; display: block; margin: 0 auto; }
-    .deskripsi-cell { white-space: pre-wrap; line-height: 1.4; }
+    table.tabel-jurnal th, table.tabel-jurnal td { border: 1px solid #333; padding: 8px 7px; vertical-align: top; }
+    table.tabel-jurnal th { background-color: #8b0000; color: white; text-align: center; font-weight: bold; }
+    table.tabel-jurnal td:first-child { text-align: center; width: 32px; }
+    table.tabel-jurnal td:nth-child(2) { width: 135px; }
+    table.tabel-jurnal td:nth-child(4) { width: 115px; }
+    table.tabel-jurnal td:nth-child(5) { text-align: center; width: 70px; }
+    table.tabel-jurnal td:last-child { text-align: center; width: 125px; }
+    .item-baris { margin-bottom: 6px; white-space: pre-wrap; line-height: 1.4; }
+    .item-baris:last-child { margin-bottom: 0; }
+
+    /* Foto Adaptif Portrait / Landscape */
+    .foto-wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
+    .foto-thumb { max-width: 115px; max-height: 115px; width: auto; height: auto; object-fit: contain; border-radius: 3px; border: 1px solid #ccc; display: block; }
+
+    /* Pengaturan Cetak F4 Portrait Margin 2cm */
     @media print {
-      @page { size: A4 portrait; margin: 15mm 12mm; }
+      @page { size: 21.5cm 33cm portrait; margin: 2cm; }
       body { background: white; margin: 0; padding: 0; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print, .toolbar, .btn-hapus { display: none !important; }
       .card { box-shadow: none; padding: 0; margin: 0; }
-      .kop-laporan { display: block; margin-bottom: 15px; }
-      .kop-judul { text-align: center; color: #8b0000; font-size: 16px; font-weight: bold; line-height: 1.35; margin-bottom: 14px; }
-      .identitas-table { font-size: 12px; border-collapse: collapse; margin-bottom: 10px; }
-      .identitas-table td { padding: 2px 6px 2px 0; }
-      table.tabel-jurnal { font-size: 11px; }
-      table.tabel-jurnal th { background-color: #8b0000 !important; color: white !important; padding: 8px 6px; }
-      table.tabel-jurnal td { padding: 7px 6px; border-bottom: 1px solid #ddd; }
+      .kop-laporan { display: block; margin-bottom: 14px; }
+      .kop-judul { text-align: center; color: #8b0000; font-size: 15px; font-weight: bold; line-height: 1.35; margin-bottom: 12px; }
+      .identitas-table { font-size: 11.5px; border-collapse: collapse; margin-bottom: 8px; }
+      .identitas-table td { padding: 2px 6px 2px 0; border: none; }
+      table.tabel-jurnal { font-size: 11px; width: 100%; }
+      table.tabel-jurnal th { background-color: #8b0000 !important; color: white !important; padding: 7px 5px; border: 1px solid #000 !important; }
+      table.tabel-jurnal td { padding: 6px 5px; border: 1px solid #000 !important; }
       table.tabel-jurnal tr { page-break-inside: avoid; }
-      .foto-thumb { width: 65px; height: 48px; }
-      .ttd-laporan { display: flex; justify-content: space-between; margin-top: 35px; font-size: 12px; page-break-inside: avoid; padding: 0 15px; }
+      .foto-thumb { max-width: 105px; max-height: 105px; }
+      .ttd-laporan { display: flex; justify-content: space-between; margin-top: 28px; font-size: 11.5px; page-break-inside: avoid; padding: 0 10px; }
       .ttd-box { width: 46%; }
-      .ttd-space { height: 65px; }
+      .ttd-space { height: 60px; }
     }
   </style>
 </head>
@@ -89,10 +99,14 @@
 
   <div class="card no-print">
     <h2>Input Jurnal Kegiatan</h2>
-    <div class="grid-2">
+    <div class="grid-3">
       <div>
         <label>Hari / Tanggal Kegiatan</label>
         <input type="date" id="tanggal" required>
+      </div>
+      <div>
+        <label>Lokasi</label>
+        <input type="text" id="lokasi" placeholder="Contoh: Ruang TU / Dinas Pendidikan" required>
       </div>
       <div>
         <label>Status</label>
@@ -132,14 +146,15 @@
         <thead>
           <tr>
             <th>No</th>
-            <th style="width:145px;">Hari/Tanggal</th>
+            <th>Hari/Tanggal</th>
             <th>Deskripsi Kegiatan</th>
+            <th>Lokasi</th>
             <th>Status</th>
             <th>Foto</th>
           </tr>
         </thead>
         <tbody id="tbodyJurnal">
-          <tr><td colspan="5" class="loading">Memuat data jurnal...</td></tr>
+          <tr><td colspan="6" class="loading">Memuat data jurnal...</td></tr>
         </tbody>
       </table>
     </div>
@@ -153,7 +168,7 @@
         Blitar, <span id="outTglTtd"></span><br>
         <span id="outJabatanTtd"></span>
         <div class="ttd-space"></div>
-        <strong id="outNamaTtd"></strong><br>NIP/NIPPPK. <span id="outNipTtd"></span>
+        <strong id="outNamaTtd"></strong><br>NIP. <span id="outNipTtd"></span>
       </div>
     </div>
   </div>
@@ -161,4 +176,3 @@
   <script type="module" src="./app.js"></script>
 </body>
 </html>
-
