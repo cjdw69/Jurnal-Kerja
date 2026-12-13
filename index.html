@@ -3,80 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jurnal Kerja Harian</title>
+  <title>Laporan Jurnal Kegiatan - UPT SD Negeri Bacem 02</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 700px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 850px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    h2, h3 { margin-top: 0; color: #0d47a1; }
-    label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
-    input, textarea, select, button { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 15px; font-family: inherit; }
-    button { background: #1877f2; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; transition: background 0.2s; }
-    button:hover { background: #166fe5; }
-    button:disabled { background: #9cb4d8; cursor: not-allowed; }
+    h2, h3 { margin-top: 0; color: #8b0000; }
+    label { display: block; margin-top: 12px; font-weight: 600; font-size: 14px; }
+    input, textarea, select, button { width: 100%; padding: 10px 12px; margin-top: 5px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
+    .row-input { display: flex; gap: 12px; }
+    .row-input > div { flex: 1; }
+    button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #6b0000; }
+    button:disabled { background: #b88a8a; cursor: not-allowed; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
     .toolbar h3 { margin: 0; }
-    .toolbar-actions { display: flex; gap: 8px; align-items: center; }
-    .toolbar-actions input[type="month"] { width: auto; margin: 0; padding: 7px 10px; font-size: 14px; }
-    .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 14px; }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toolbar-actions input[type="month"], .toolbar-actions input[type="text"] { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
+    .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
     .btn-cetak:hover { background: #157347; }
-    .jurnal-item { border-bottom: 1px solid #e4e6eb; padding: 15px 0; page-break-inside: avoid; }
-    .jurnal-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .jurnal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .tanggal { font-weight: bold; color: #1877f2; font-size: 14px; }
-    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 10px; font-size: 12px; margin: 0; border-radius: 6px; }
+    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 8px; font-size: 11px; margin-top: 6px; border-radius: 4px; border: 1px solid #f5c2c7; }
     .btn-hapus:hover { background: #ffd8d3; }
-    .kegiatan-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 10px 0; font-size: 15px; }
-    .foto-bukti { max-width: 100%; max-height: 320px; border-radius: 8px; border: 1px solid #ddd; display: block; margin-top: 8px; object-fit: cover; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
-    .judul-cetak { display: none; }
 
-    /* Tampilan khusus saat dicetak / disimpan ke PDF */
+    /* Gaya Tabel Laporan */
+    .kop-laporan { display: none; }
+    .ttd-laporan { display: none; }
+    .table-wrapper { overflow-x: auto; }
+    table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    table.tabel-jurnal th { background-color: #8b0000; color: white; padding: 10px 8px; text-align: left; font-weight: bold; }
+    table.tabel-jurnal th:first-child, table.tabel-jurnal td:first-child { text-align: center; width: 35px; }
+    table.tabel-jurnal th:nth-child(4), table.tabel-jurnal td:nth-child(4) { text-align: center; width: 75px; }
+    table.tabel-jurnal th:last-child, table.tabel-jurnal td:last-child { text-align: center; width: 95px; }
+    table.tabel-jurnal td { padding: 10px 8px; border-bottom: 1px solid #e0e0e0; vertical-align: middle; }
+    table.tabel-jurnal tr:nth-child(even) { background-color: #fafafa; }
+    .foto-thumb { width: 75px; height: 55px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; display: block; margin: 0 auto; }
+    .deskripsi-cell { white-space: pre-wrap; line-height: 1.4; }
+
+    /* Tampilan Khusus Cetak / Export PDF */
     @media print {
-      body { background: white; margin: 0; padding: 0; max-width: 100%; }
-      .no-print, .btn-hapus, .toolbar-actions { display: none !important; }
-      .card { box-shadow: none; padding: 0; margin: 0; }
-      .judul-cetak { display: block; text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-      .judul-cetak h2 { color: #000; margin: 0 0 5px 0; }
-      .judul-cetak p { margin: 0; font-size: 14px; color: #333; }
-      .toolbar { border-bottom: none; padding-bottom: 0; margin-bottom: 5px; }
-      .toolbar h3 { display: none; }
-      .tanggal { color: #000; }
-      .jurnal-item { border-bottom: 1px solid #ccc; padding: 12px 0; }
-      .foto-bukti { max-height: 250px; border: 1px solid #999; }
+      @page { size: A4 portrait; margin: 15mm 12mm; }
+      body { background: white; margin: 0; padding: 0; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print, .toolbar, .btn-hapus { display: none !important; }
+      .card { box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+      .kop-laporan { display: block; margin-bottom: 15px; }
+      .kop-judul { text-align: center; color: #8b0000; font-size: 16px; font-weight: bold; line-height: 1.35; margin-bottom: 14px; text-transform: uppercase; }
+      .identitas-table { font-size: 12px; border-collapse: collapse; margin-bottom: 10px; }
+      .identitas-table td { padding: 2px 6px 2px 0; vertical-align: top; }
+      table.tabel-jurnal { font-size: 11px; }
+      table.tabel-jurnal th { background-color: #8b0000 !important; color: white !important; padding: 8px 6px; }
+      table.tabel-jurnal td { padding: 7px 6px; border-bottom: 1px solid #ddd; }
+      table.tabel-jurnal tr { page-break-inside: avoid; }
+      .foto-thumb { width: 65px; height: 48px; }
+      .ttd-laporan { display: flex; justify-content: space-between; margin-top: 35px; font-size: 12px; page-break-inside: avoid; padding: 0 15px; }
+      .ttd-box { width: 45%; }
+      .ttd-space { height: 65px; }
     }
   </style>
 </head>
 <body>
 
   <div class="card no-print">
-    <h2>Input Jurnal Kerja Harian</h2>
-    <label for="tanggal">Tanggal Kegiatan</label>
-    <input type="date" id="tanggal" required>
+    <h2>Input Jurnal Kegiatan</h2>
+    <div class="row-input">
+      <div>
+        <label for="tanggal">Hari / Tanggal Kegiatan</label>
+        <input type="date" id="tanggal" required>
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="Selesai">Selesai</option>
+          <option value="Proses">Proses</option>
+        </select>
+      </div>
+    </div>
 
-    <label for="kegiatan">Uraian Kegiatan</label>
-    <textarea id="kegiatan" rows="4" placeholder="Tulis rincian pekerjaan hari ini..." required></textarea>
+    <label for="kegiatan">Deskripsi Kegiatan</label>
+    <textarea id="kegiatan" rows="3" placeholder="Tulis rincian kegiatan..." required></textarea>
 
-    <label for="foto">Foto Bukti Kegiatan (Opsional)</label>
+    <label for="foto">Foto Bukti Kegiatan</label>
     <input type="file" id="foto" accept="image/*">
 
     <button id="btnSimpan">Simpan Jurnal</button>
   </div>
 
   <div class="card">
-    <div class="judul-cetak">
-      <h2>LAPORAN JURNAL KERJA HARIAN</h2>
-      <p id="subjudulCetak">Semua Periode</p>
+    <!-- Header Khusus Cetak PDF -->
+    <div class="kop-laporan">
+      <div class="kop-judul">
+        LAPORAN JURNAL KEGIATAN<br>
+        TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN
+      </div>
+      <table class="identitas-table">
+        <tr>
+          <td style="width: 110px;">Unit Kerja</td>
+          <td>: UPT SD Negeri Bacem 02</td>
+        </tr>
+        <tr>
+          <td>Nama Petugas</td>
+          <td>: Eko Anang Setiawan</td>
+        </tr>
+        <tr>
+          <td>Jabatan</td>
+          <td>: Operator Layanan Operasional</td>
+        </tr>
+      </table>
     </div>
 
+    <!-- Toolbar Layar -->
     <div class="toolbar">
-      <h3>Riwayat Jurnal Kerja</h3>
+      <h3>Daftar Jurnal Kegiatan</h3>
       <div class="toolbar-actions">
-        <input type="month" id="filterBulan" title="Filter berdasarkan bulan">
+        <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
+        <input type="text" id="tglTtdInput" value="9 Desember 2026" placeholder="Tanggal TTD (mis: 30 Nov 2026)" title="Tanggal Tanda Tangan">
         <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
       </div>
     </div>
 
-    <div id="daftarJurnal" class="loading">Memuat data jurnal...</div>
+    <!-- Tabel Data -->
+    <div class="table-wrapper">
+      <table class="tabel-jurnal">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th style="width: 135px;">Hari/Tanggal</th>
+            <th>Deskripsi Kegiatan</th>
+            <th>Status</th>
+            <th>Foto</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyJurnal">
+          <tr><td colspan="5" class="loading">Memuat data jurnal...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Blok Tanda Tangan Khusus Cetak PDF -->
+    <div class="ttd-laporan">
+      <div class="ttd-box">
+        Mengetahui,<br>
+        Kepala Sekolah
+        <div class="ttd-space"></div>
+        <strong>Tutik Suliyani, S.Pd.</strong><br>
+        NIP. 196905122014072001
+      </div>
+      <div class="ttd-box">
+        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">9 Desember 2026</span><br>
+        Operator Layanan Operasional
+        <div class="ttd-space"></div>
+        <strong>Eko Anang Setiawan</strong><br>
+        NIP/NIPPPK. 198607182025211076
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -94,18 +172,21 @@
     document.getElementById('tanggal').valueAsDate = new Date();
     document.getElementById('btnSimpan').addEventListener('click', simpanJurnal);
     document.getElementById('filterBulan').addEventListener('change', tampilkanJurnal);
-    document.getElementById('btnCetak').addEventListener('click', () => window.print());
+    document.getElementById('btnCetak').addEventListener('click', () => {
+      document.getElementById('tglTtdCetak').innerText = document.getElementById('tglTtdInput').value || '....................';
+      window.print();
+    });
 
     async function muatJurnal() {
-      const container = document.getElementById('daftarJurnal');
+      const tbody = document.getElementById('tbodyJurnal');
       const { data, error } = await db
         .from('jurnal')
         .select('*')
-        .order('tanggal', { ascending: false })
-        .order('created_at', { ascending: false });
+        .order('tanggal', { ascending: true })
+        .order('created_at', { ascending: true });
 
       if (error) {
-        container.innerHTML = `<p style="color:red;">Gagal memuat data: ${error.message}</p>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Gagal memuat data: ${error.message}</td></tr>`;
         return;
       }
 
@@ -114,118 +195,31 @@
     }
 
     function tampilkanJurnal() {
-      const container = document.getElementById('daftarJurnal');
+      const tbody = document.getElementById('tbodyJurnal');
       const bulanDipilih = document.getElementById('filterBulan').value;
-      const subjudul = document.getElementById('subjudulCetak');
 
       let dataTampil = semuaDataJurnal;
-
       if (bulanDipilih) {
         dataTampil = semuaDataJurnal.filter(item => item.tanggal.startsWith(bulanDipilih));
-        const [tahun, bulan] = bulanDipilih.split('-');
-        const namaBulan = new Date(tahun, bulan - 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-        subjudul.innerText = `Periode: ${namaBulan}`;
-      } else {
-        subjudul.innerText = 'Semua Periode';
       }
 
       if (dataTampil.length === 0) {
-        container.innerHTML = '<p class="loading">Tidak ada catatan jurnal untuk periode ini.</p>';
+        tbody.innerHTML = '<tr><td colspan="5" class="loading">Belum ada catatan jurnal untuk periode ini.</td></tr>';
         return;
       }
 
-      container.innerHTML = dataTampil.map(item => `
-        <div class="jurnal-item">
-          <div class="jurnal-header">
-            <span class="tanggal">📅 ${formatTanggal(item.tanggal)}</span>
-            <button class="btn-hapus" data-id="${item.id}">Hapus</button>
-          </div>
-          <p class="kegiatan-text">${escapeHtml(item.kegiatan)}</p>
-          ${item.foto_url ? `<a href="${item.foto_url}" target="_blank"><img src="${item.foto_url}" class="foto-bukti" alt="Bukti Kegiatan"></a>` : ''}
-        </div>
-      `).join('');
-
-      document.querySelectorAll('.btn-hapus').forEach(btn => {
-        btn.addEventListener('click', () => hapusJurnal(btn.getAttribute('data-id')));
-      });
-    }
-
-    async function simpanJurnal() {
-      const tanggal = document.getElementById('tanggal').value;
-      const kegiatan = document.getElementById('kegiatan').value.trim();
-      const fileInput = document.getElementById('foto');
-      const btn = document.getElementById('btnSimpan');
-
-      if (!tanggal || !kegiatan) {
-        alert('Tanggal dan Uraian Kegiatan wajib diisi!');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerText = 'Menyimpan...';
-
-      try {
-        let fotoUrl = null;
-
-        if (fileInput.files.length > 0) {
-          const file = fileInput.files[0];
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-
-          const { error: uploadError } = await db.storage
-            .from('bukti-jurnal')
-            .upload(fileName, file);
-
-          if (uploadError) throw uploadError;
-
-          const { data: publicUrlData } = db.storage
-            .from('bukti-jurnal')
-            .getPublicUrl(fileName);
-
-          fotoUrl = publicUrlData.publicUrl;
+      tbody.innerHTML = dataTampil.map((item, index) => {
+        // Pisahkan status jika tersimpan di awal teks [Status]
+        let statusText = 'Selesai';
+        let deskripsiBersih = item.kegiatan;
+        if (deskripsiBersih.startsWith('[Proses] ')) {
+          statusText = 'Proses';
+          deskripsiBersih = deskripsiBersih.replace('[Proses] ', '');
+        } else if (deskripsiBersih.startsWith('[Selesai] ')) {
+          statusText = 'Selesai';
+          deskripsiBersih = deskripsiBersih.replace('[Selesai] ', '');
         }
 
-        const { error: insertError } = await db
-          .from('jurnal')
-          .insert([{ tanggal, kegiatan, foto_url: fotoUrl }]);
-
-        if (insertError) throw insertError;
-
-        document.getElementById('kegiatan').value = '';
-        fileInput.value = '';
-        alert('Jurnal berhasil disimpan!');
-        muatJurnal();
-
-      } catch (err) {
-        alert('Terjadi kesalahan: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Simpan Jurnal';
-      }
-    }
-
-    async function hapusJurnal(id) {
-      if (!confirm('Yakin ingin menghapus catatan jurnal ini?')) return;
-      const { error } = await db.from('jurnal').delete().eq('id', id);
-      if (error) {
-        alert('Gagal menghapus: ' + error.message);
-      } else {
-        muatJurnal();
-      }
-    }
-
-    function formatTanggal(tgl) {
-      const opsi = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      return new Date(tgl + 'T00:00:00').toLocaleDateString('id-ID', opsi);
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    muatJurnal();
-  </script>
-</body>
-</html>
+        return `
+          <tr>
+            <td>${index + 1}</td>
