@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Jurnal Kegiatan - Tendik</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
+    body { font-family: Arial, sans-serif; max-width: 920px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
     h2, h3 { margin-top: 0; color: #8b0000; margin-bottom: 12px; font-size: 18px; }
     label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; }
@@ -16,18 +16,27 @@
     button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 16px; cursor: pointer; }
     button:hover { background: #6b0000; }
     button:disabled { background: #b88a8a; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-row button { margin-top: 0; }
+    .btn-batal { background: #6c757d; display: none; }
+    .btn-batal:hover { background: #5a6268; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
     .toolbar h3 { margin: 0; }
     .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .toolbar-actions input { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
     .info-ttd { font-size: 12px; color: #555; background: #f8f9fa; padding: 6px 10px; border-radius: 6px; border: 1px solid #e0e0e0; }
-    .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
-    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 2px 7px; font-size: 11px; margin-left: 6px; border-radius: 4px; border: 1px solid #f5c2c7; vertical-align: middle; }
+    .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+    .btn-csv { background: #0d6efd; width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+    .aksi-group { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+    .btn-edit { background: #e7f1ff; color: #0d6efd; width: auto; padding: 2px 7px; font-size: 11px; margin: 0; border-radius: 4px; border: 1px solid #b6d4fe; }
+    .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 2px 7px; font-size: 11px; margin: 0; border-radius: 4px; border: 1px solid #f5c2c7; }
+    .opsi-foto-edit { display: none; margin-top: 6px; font-size: 12px; color: #cf222e; }
+    .opsi-foto-edit input { width: auto; margin-right: 6px; }
+    .hint-pin { font-size: 11.5px; color: #666; margin-top: 3px; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
     .kop-laporan, .ttd-laporan { display: none; }
     .table-wrapper { overflow-x: auto; }
 
-    /* Tabel Garis Penuh */
     table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     table.tabel-jurnal th, table.tabel-jurnal td { border: 1px solid #333; padding: 8px 7px; vertical-align: top; }
     table.tabel-jurnal th { background-color: #8b0000; color: white; text-align: center; font-weight: bold; }
@@ -39,15 +48,13 @@
     .item-baris { margin-bottom: 6px; white-space: pre-wrap; line-height: 1.4; }
     .item-baris:last-child { margin-bottom: 0; }
 
-    /* Foto Adaptif Portrait / Landscape */
     .foto-wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
     .foto-thumb { max-width: 115px; max-height: 115px; width: auto; height: auto; object-fit: contain; border-radius: 3px; border: 1px solid #ccc; display: block; }
 
-    /* Pengaturan Cetak F4 Portrait Margin 2cm */
     @media print {
       @page { size: 21.5cm 33cm portrait; margin: 2cm; }
       body { background: white; margin: 0; padding: 0; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .no-print, .toolbar, .btn-hapus { display: none !important; }
+      .no-print, .toolbar, .aksi-group { display: none !important; }
       .card { box-shadow: none; padding: 0; margin: 0; }
       .kop-laporan { display: block; margin-bottom: 14px; }
       .kop-judul { text-align: center; color: #8b0000; font-size: 15px; font-weight: bold; line-height: 1.35; margin-bottom: 12px; }
@@ -73,6 +80,9 @@
         <input type="text" id="unitKerja" placeholder="Contoh: UPT SD Negeri Bacem 02">
         <label>Nama Pegawai</label>
         <input type="text" id="namaPegawai" placeholder="Masukkan Nama Pegawai">
+        <label>PIN Akses Pegawai (4–6 Digit)</label>
+        <input type="password" id="pinPegawai" maxlength="6" placeholder="Buat/masukkan PIN pribadi">
+        <div class="hint-pin">Mengunci data jurnal agar tidak terbuka oleh pegawai lain.</div>
       </div>
       <div>
         <label>NIP Pegawai</label>
@@ -97,8 +107,8 @@
     </div>
   </div>
 
-  <div class="card no-print">
-    <h2>Input Jurnal Kegiatan</h2>
+  <div class="card no-print" id="formCard">
+    <h2 id="judulForm">Input Jurnal Kegiatan</h2>
     <div class="grid-3">
       <div>
         <label>Hari / Tanggal Kegiatan</label>
@@ -118,9 +128,15 @@
     </div>
     <label>Deskripsi Kegiatan</label>
     <textarea id="kegiatan" rows="3" placeholder="Tulis rincian kegiatan..." required></textarea>
-    <label>Foto Bukti Kegiatan</label>
+    <label id="labelFoto">Foto Bukti Kegiatan (Otomatis Dikompres)</label>
     <input type="file" id="foto" accept="image/*">
-    <button id="btnSimpan">Simpan Jurnal</button>
+    <label class="opsi-foto-edit" id="boxHapusFoto">
+      <input type="checkbox" id="chkHapusFoto"> Hapus foto lama pada kegiatan ini
+    </label>
+    <div class="btn-row">
+      <button id="btnSimpan">Simpan Jurnal</button>
+      <button type="button" class="btn-batal" id="btnBatalEdit">Batal Edit</button>
+    </div>
   </div>
 
   <div class="card">
@@ -138,6 +154,7 @@
       <div class="toolbar-actions">
         <span class="info-ttd" id="previewTtd">TTD: Blitar, ...</span>
         <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
+        <button class="btn-csv" id="btnCsv" title="Download Cadangan Excel">📊 Excel</button>
         <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
       </div>
     </div>
