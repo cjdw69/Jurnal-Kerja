@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jurnal Kerja Harian</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 650px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
@@ -38,7 +37,7 @@
     <label for="foto">Foto Bukti Kegiatan (Opsional)</label>
     <input type="file" id="foto" accept="image/*">
 
-    <button id="btnSimpan" onclick="simpanJurnal()">Simpan Jurnal</button>
+    <button id="btnSimpan">Simpan Jurnal</button>
   </div>
 
   <div class="card">
@@ -46,27 +45,21 @@
     <div id="daftarJurnal" class="loading">Memuat data jurnal...</div>
   </div>
 
-  <script>
-    const PROJECT_ID = 'ciyyfihhmfooifahzmql';
-    const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
-    var db = null;
+  <script type="module">
+    const cdnHost = 'esm.sh';
+    const pkgPath = '/@supabase/supabase-js@2';
+    const { createClient } = await import('https://' + cdnHost + pkgPath);
 
-    try {
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    } catch (e) {
-      alert('Gagal memuat library Supabase: ' + e.message);
-    }
+    const projectId = 'ciyyfihhmfooifahzmql';
+    const supabaseUrl = 'https://' + projectId + '.supabase.co';
+    const supabaseKey = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
+    const db = createClient(supabaseUrl, supabaseKey);
 
     document.getElementById('tanggal').valueAsDate = new Date();
+    document.getElementById('btnSimpan').addEventListener('click', simpanJurnal);
 
     async function muatJurnal() {
       const container = document.getElementById('daftarJurnal');
-      if (!db) {
-        container.innerHTML = '<p style="color:red;">Koneksi database belum siap. Coba muat ulang halaman.</p>';
-        return;
-      }
-
       const { data, error } = await db
         .from('jurnal')
         .select('*')
@@ -87,20 +80,19 @@
         <div class="jurnal-item">
           <div class="jurnal-header">
             <span class="tanggal">📅 ${formatTanggal(item.tanggal)}</span>
-            <button class="btn-hapus" onclick="hapusJurnal(${item.id})">Hapus</button>
+            <button class="btn-hapus" data-id="${item.id}">Hapus</button>
           </div>
           <p class="kegiatan-text">${escapeHtml(item.kegiatan)}</p>
           ${item.foto_url ? `<a href="${item.foto_url}" target="_blank"><img src="${item.foto_url}" class="foto-bukti" alt="Bukti Kegiatan"></a>` : ''}
         </div>
       `).join('');
+
+      document.querySelectorAll('.btn-hapus').forEach(btn => {
+        btn.addEventListener('click', () => hapusJurnal(btn.getAttribute('data-id')));
+      });
     }
 
     async function simpanJurnal() {
-      if (!db) {
-        alert('Koneksi database belum siap. Coba muat ulang halaman (Ctrl + Shift + R).');
-        return;
-      }
-
       const tanggal = document.getElementById('tanggal').value;
       const kegiatan = document.getElementById('kegiatan').value.trim();
       const fileInput = document.getElementById('foto');
