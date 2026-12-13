@@ -47,15 +47,26 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
+    const PROJECT_ID = 'ciyyfihhmfooifahzmql';
+    const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var db = null;
 
-    // Otomatis isi tanggal hari ini
+    try {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (e) {
+      alert('Gagal memuat library Supabase: ' + e.message);
+    }
+
     document.getElementById('tanggal').valueAsDate = new Date();
 
     async function muatJurnal() {
       const container = document.getElementById('daftarJurnal');
+      if (!db) {
+        container.innerHTML = '<p style="color:red;">Koneksi database belum siap. Coba muat ulang halaman.</p>';
+        return;
+      }
+
       const { data, error } = await db
         .from('jurnal')
         .select('*')
@@ -85,6 +96,11 @@
     }
 
     async function simpanJurnal() {
+      if (!db) {
+        alert('Koneksi database belum siap. Coba muat ulang halaman (Ctrl + Shift + R).');
+        return;
+      }
+
       const tanggal = document.getElementById('tanggal').value;
       const kegiatan = document.getElementById('kegiatan').value.trim();
       const fileInput = document.getElementById('foto');
@@ -101,7 +117,6 @@
       try {
         let fotoUrl = null;
 
-        // Jika ada foto yang dipilih, upload ke Supabase Storage
         if (fileInput.files.length > 0) {
           const file = fileInput.files[0];
           const fileExt = file.name.split('.').pop();
@@ -120,14 +135,12 @@
           fotoUrl = publicUrlData.publicUrl;
         }
 
-        // Simpan data teks dan URL foto ke database
         const { error: insertError } = await db
           .from('jurnal')
           .insert([{ tanggal, kegiatan, foto_url: fotoUrl }]);
 
         if (insertError) throw insertError;
 
-        // Reset form
         document.getElementById('kegiatan').value = '';
         fileInput.value = '';
         alert('Jurnal berhasil disimpan!');
@@ -162,7 +175,6 @@
       return div.innerHTML;
     }
 
-    // Muat data saat halaman dibuka
     muatJurnal();
   </script>
 </body>
