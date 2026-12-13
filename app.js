@@ -6,7 +6,42 @@ const { createClient } = await import(cdnUrl);
 const db = createClient(sbUrl, sbKey);
 let semuaData = [];
 
-const profilFields = ['unitKerja', 'namaPegawai', 'nipPegawai', 'jabatan', 'tempatTtd', 'tglTtd', 'namaKepsek', 'nipKepsek'];
+const liburNasional = [
+  '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19','2026-03-20','2026-03-21','2026-03-23','2026-03-24',
+  '2026-04-03','2026-04-05','2026-05-01','2026-05-14','2026-05-15','2026-05-27','2026-05-28','2026-05-31','2026-06-01','2026-06-16',
+  '2026-08-17','2026-08-25','2026-12-24','2026-12-25',
+  '2027-01-01','2027-01-05','2027-02-05','2027-02-06','2027-03-08','2027-03-09','2027-03-10','2027-03-11','2027-03-12','2027-03-15',
+  '2027-03-25','2027-03-26','2027-03-28','2027-05-01','2027-05-06','2027-05-17','2027-05-18','2027-05-19','2027-05-20','2027-06-01',
+  '2027-06-06','2027-08-15','2027-08-17','2027-12-24','2027-12-25','2027-12-26'
+];
+
+function hitungTanggalTtd(ymStr) {
+  let tahun, bulan;
+  if (ymStr && ymStr.includes('-')) {
+    const parts = ymStr.split('-');
+    tahun = parseInt(parts[0], 10);
+    bulan = parseInt(parts[1], 10);
+  } else {
+    const now = new Date();
+    tahun = now.getFullYear();
+    bulan = now.getMonth() + 1;
+  }
+  const tgl = new Date(tahun, bulan, 0);
+  while (true) {
+    const y = tgl.getFullYear();
+    const m = String(tgl.getMonth() + 1).padStart(2, '0');
+    const d = String(tgl.getDate()).padStart(2, '0');
+    const ymd = y + '-' + m + '-' + d;
+    if (tgl.getDay() === 0 || liburNasional.includes(ymd)) {
+      tgl.setDate(tgl.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return tgl.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+const profilFields = ['unitKerja', 'namaPegawai', 'nipPegawai', 'jabatan', 'namaKepsek', 'nipKepsek'];
 profilFields.forEach(function(id) {
   const el = document.getElementById(id);
   el.value = localStorage.getItem('jurnal_' + id) || '';
@@ -26,8 +61,6 @@ document.getElementById('btnCetak').onclick = function() {
   document.getElementById('outJabatan').textContent = document.getElementById('jabatan').value || '-';
   document.getElementById('outKepsek').textContent = document.getElementById('namaKepsek').value || '....................';
   document.getElementById('outNipKepsek').textContent = document.getElementById('nipKepsek').value || '....................';
-  document.getElementById('outTempatTtd').textContent = document.getElementById('tempatTtd').value || '....................';
-  document.getElementById('outTglTtd').textContent = document.getElementById('tglTtd').value || '....................';
   document.getElementById('outJabatanTtd').textContent = document.getElementById('jabatan').value || 'Pegawai';
   document.getElementById('outNamaTtd').textContent = document.getElementById('namaPegawai').value || '....................';
   document.getElementById('outNipTtd').textContent = document.getElementById('nipPegawai').value || '....................';
@@ -44,6 +77,7 @@ async function muatJurnal() {
   semuaData = res.data || [];
   tampilkanJurnal();
 }
+
 function parseItem(item) {
   let teks = item.kegiatan || '';
   let user = '';
@@ -65,6 +99,11 @@ function tampilkanJurnal() {
     const cocokUser = aktifUser ? (d.user.toLowerCase() === aktifUser || d.user === '') : true;
     return cocokBulan && cocokUser;
   });
+
+  const acuanBulan = bulan || (list.length > 0 ? list[list.length - 1].tanggal.slice(0, 7) : '');
+  const tglOtomatis = hitungTanggalTtd(acuanBulan);
+  document.getElementById('outTglTtd').textContent = tglOtomatis;
+  document.getElementById('previewTtd').textContent = 'TTD: Blitar, ' + tglOtomatis;
 
   if (list.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" class="loading">Belum ada catatan jurnal untuk pegawai/periode ini.</td></tr>';
@@ -100,7 +139,7 @@ async function simpanJurnal() {
   const fileInput = document.getElementById('foto');
   const btn = document.getElementById('btnSimpan');
 
-  if (!namaPegawai) { alert('Isi Nama Pegawai terlebih dahulu pada menu Identitas di atas!'); return; }
+  if (!namaPegawai) { alert('Isi Nama Pegawai terlebih dahulu pada menu Identitas Pegawai!'); return; }
   if (!tanggal || !raw) { alert('Tanggal dan Deskripsi wajib diisi!'); return; }
 
   const prefixUser = '[[USR:' + namaPegawai + ']]';
@@ -133,3 +172,4 @@ async function hapusJurnal(id) {
 }
 
 muatJurnal();
+
