@@ -192,3 +192,37 @@
       const tanggal = document.getElementById('tanggal').value;
       const status = document.getElementById('status').value;
       const raw = document.getElementById('kegiatan').value.trim();
+      const fileInput = document.getElementById('foto');
+const btn = document.getElementById('btnSimpan');
+if (!tanggal || !raw) { alert('Tanggal dan Deskripsi wajib diisi!'); return; }
+const kegiatan = status === 'Proses' ? '[Proses] ' + raw : raw;
+btn.disabled = true; btn.innerText = 'Menyimpan...';
+try {
+let fotoUrl = null;
+const file = fileInput.files.item(0);
+if (file) {
+const ext = file.name.split('.').pop();
+const name = Date.now() + '_' + Math.random().toString(36).substring(2, 7) + '.' + ext;
+const { error: upErr } = await db.storage.from('bukti-jurnal').upload(name, file);
+if (upErr) throw upErr;
+fotoUrl = db.storage.from('bukti-jurnal').getPublicUrl(name).data.publicUrl;
+}
+const { error: insErr } = await db.from('jurnal').insert([{ tanggal, kegiatan, foto_url: fotoUrl }]);
+if (insErr) throw insErr;
+document.getElementById('kegiatan').value = '';
+fileInput.value = '';
+alert('Jurnal berhasil disimpan!');
+muatJurnal();
+} catch (err) {
+alert('Error: ' + err.message);
+} finally {
+btn.disabled = false; btn.innerText = 'Simpan Jurnal';
+}
+}
+async function hapusJurnal(id) {
+if (!confirm('Hapus catatan ini?')) return;
+const { error } = await db.from('jurnal').delete().eq('id', id);
+if (error) alert('Gagal: ' + error.message); else muatJurnal();
+}
+muatJurnal();
+
