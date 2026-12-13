@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Jurnal Kegiatan - UPT SD Negeri Bacem 02</title>
+  <title>Laporan Jurnal Kegiatan - Tendik</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 850px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    h2, h3 { margin-top: 0; color: #8b0000; }
-    label { display: block; margin-top: 12px; font-weight: 600; font-size: 14px; }
-    input, textarea, select, button { width: 100%; padding: 10px 12px; margin-top: 5px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
-    .row-input { display: flex; gap: 12px; }
-    .row-input > div { flex: 1; }
-    button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; }
+    h2, h3 { margin-top: 0; color: #8b0000; margin-bottom: 12px; }
+    label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; }
+    input, textarea, select, button { width: 100%; padding: 9px 11px; margin-top: 4px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    button { background: #8b0000; color: white; font-weight: bold; border: none; margin-top: 16px; cursor: pointer; }
     button:hover { background: #6b0000; }
     button:disabled { background: #b88a8a; cursor: not-allowed; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
     .toolbar h3 { margin: 0; }
-    .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; }
     .toolbar-actions input { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; }
     .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 13px; }
     .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 8px; font-size: 11px; margin-top: 6px; border-radius: 4px; border: 1px solid #f5c2c7; }
@@ -48,15 +48,41 @@
       table.tabel-jurnal tr { page-break-inside: avoid; }
       .foto-thumb { width: 65px; height: 48px; }
       .ttd-laporan { display: flex; justify-content: space-between; margin-top: 35px; font-size: 12px; page-break-inside: avoid; padding: 0 15px; }
-      .ttd-box { width: 45%; }
+      .ttd-box { width: 46%; }
       .ttd-space { height: 65px; }
     }
   </style>
 </head>
 <body>
   <div class="card no-print">
+    <h2>Identitas Pegawai & Penandatangan</h2>
+    <div class="grid-2">
+      <div>
+        <label>Unit Kerja</label>
+        <input type="text" id="unitKerja" placeholder="Contoh: UPT SD Negeri Bacem 02">
+        <label>Nama Pegawai</label>
+        <input type="text" id="namaPegawai" placeholder="Masukkan Nama Pegawai">
+        <label>NIP Pegawai</label>
+        <input type="text" id="nipPegawai" placeholder="Masukkan NIP / NIPPPK Pegawai">
+        <label>Jabatan</label>
+        <input type="text" id="jabatan" placeholder="Contoh: Operator Layanan Operasional">
+      </div>
+      <div>
+        <label>Tempat Penandatanganan</label>
+        <input type="text" id="tempatTtd" placeholder="Contoh: UPT SD Negeri Bacem 02">
+        <label>Tanggal Penandatanganan</label>
+        <input type="text" id="tglTtd" placeholder="Contoh: 13 Desember 2026">
+        <label>Nama Kepala Sekolah</label>
+        <input type="text" id="namaKepsek" placeholder="Masukkan Nama Kepala Sekolah">
+        <label>NIP Kepala Sekolah</label>
+        <input type="text" id="nipKepsek" placeholder="Masukkan NIP Kepala Sekolah">
+      </div>
+    </div>
+  </div>
+
+  <div class="card no-print">
     <h2>Input Jurnal Kegiatan</h2>
-    <div class="row-input">
+    <div class="grid-2">
       <div>
         <label>Hari / Tanggal Kegiatan</label>
         <input type="date" id="tanggal" required>
@@ -80,16 +106,16 @@
     <div class="kop-laporan">
       <div class="kop-judul">LAPORAN JURNAL KEGIATAN<br>TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN</div>
       <table class="identitas-table">
-        <tr><td style="width:110px;">Unit Kerja</td><td>: UPT SD Negeri Bacem 02</td></tr>
-        <tr><td>Nama Petugas</td><td>: Eko Anang Setiawan</td></tr>
-        <tr><td>Jabatan</td><td>: Operator Layanan Operasional</td></tr>
+        <tr><td style="width:115px;">Unit Kerja</td><td>: <span id="outUnit"></span></td></tr>
+        <tr><td>Nama Pegawai</td><td>: <span id="outNama"></span></td></tr>
+        <tr><td>NIP Pegawai</td><td>: <span id="outNip"></span></td></tr>
+        <tr><td>Jabatan</td><td>: <span id="outJabatan"></span></td></tr>
       </table>
     </div>
     <div class="toolbar">
       <h3>Daftar Jurnal Kegiatan</h3>
       <div class="toolbar-actions">
         <input type="month" id="filterBulan" title="Pilih Bulan">
-        <input type="text" id="tglTtdInput" value="13 Desember 2026" title="Tanggal TTD">
         <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
       </div>
     </div>
@@ -113,12 +139,13 @@
       <div class="ttd-box">
         Mengetahui,<br>Kepala Sekolah
         <div class="ttd-space"></div>
-        <strong>Tutik Suliyani, S.Pd.</strong><br>NIP. 196905122014072001
+        <strong id="outKepsek"></strong><br>NIP. <span id="outNipKepsek"></span>
       </div>
       <div class="ttd-box">
-        UPT SD Negeri Bacem 02, <span id="tglTtdCetak">13 Desember 2026</span><br>Operator Layanan Operasional
+        <span id="outTempatTtd"></span>, <span id="outTglTtd"></span><br>
+        <span id="outJabatanTtd"></span>
         <div class="ttd-space"></div>
-        <strong>Eko Anang Setiawan</strong><br>NIP/NIPPPK. 198607182025211076
+        <strong id="outNamaTtd"></strong><br>NIP/NIPPPK. <span id="outNipTtd"></span>
       </div>
     </div>
   </div>
