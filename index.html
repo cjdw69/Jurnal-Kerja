@@ -5,28 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jurnal Kerja Harian</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 650px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 700px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
     h2, h3 { margin-top: 0; color: #0d47a1; }
     label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
-    input, textarea, button { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 15px; font-family: inherit; }
+    input, textarea, select, button { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 15px; font-family: inherit; }
     button { background: #1877f2; color: white; font-weight: bold; border: none; margin-top: 18px; cursor: pointer; transition: background 0.2s; }
     button:hover { background: #166fe5; }
     button:disabled { background: #9cb4d8; cursor: not-allowed; }
-    .jurnal-item { border-bottom: 1px solid #e4e6eb; padding: 15px 0; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
+    .toolbar h3 { margin: 0; }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; }
+    .toolbar-actions input[type="month"] { width: auto; margin: 0; padding: 7px 10px; font-size: 14px; }
+    .btn-cetak { background: #198754; width: auto; margin: 0; padding: 8px 14px; font-size: 14px; }
+    .btn-cetak:hover { background: #157347; }
+    .jurnal-item { border-bottom: 1px solid #e4e6eb; padding: 15px 0; page-break-inside: avoid; }
     .jurnal-item:last-child { border-bottom: none; padding-bottom: 0; }
     .jurnal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .tanggal { font-weight: bold; color: #1877f2; font-size: 14px; }
     .btn-hapus { background: #ffebe9; color: #cf222e; width: auto; padding: 4px 10px; font-size: 12px; margin: 0; border-radius: 6px; }
     .btn-hapus:hover { background: #ffd8d3; }
     .kegiatan-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 10px 0; font-size: 15px; }
-    .foto-bukti { max-width: 100%; max-height: 350px; border-radius: 8px; border: 1px solid #ddd; display: block; margin-top: 8px; object-fit: cover; }
+    .foto-bukti { max-width: 100%; max-height: 320px; border-radius: 8px; border: 1px solid #ddd; display: block; margin-top: 8px; object-fit: cover; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
+    .judul-cetak { display: none; }
+
+    /* Tampilan khusus saat dicetak / disimpan ke PDF */
+    @media print {
+      body { background: white; margin: 0; padding: 0; max-width: 100%; }
+      .no-print, .btn-hapus, .toolbar-actions { display: none !important; }
+      .card { box-shadow: none; padding: 0; margin: 0; }
+      .judul-cetak { display: block; text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+      .judul-cetak h2 { color: #000; margin: 0 0 5px 0; }
+      .judul-cetak p { margin: 0; font-size: 14px; color: #333; }
+      .toolbar { border-bottom: none; padding-bottom: 0; margin-bottom: 5px; }
+      .toolbar h3 { display: none; }
+      .tanggal { color: #000; }
+      .jurnal-item { border-bottom: 1px solid #ccc; padding: 12px 0; }
+      .foto-bukti { max-height: 250px; border: 1px solid #999; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="card">
+  <div class="card no-print">
     <h2>Input Jurnal Kerja Harian</h2>
     <label for="tanggal">Tanggal Kegiatan</label>
     <input type="date" id="tanggal" required>
@@ -41,7 +63,19 @@
   </div>
 
   <div class="card">
-    <h3>Riwayat Jurnal Kerja</h3>
+    <div class="judul-cetak">
+      <h2>LAPORAN JURNAL KERJA HARIAN</h2>
+      <p id="subjudulCetak">Semua Periode</p>
+    </div>
+
+    <div class="toolbar">
+      <h3>Riwayat Jurnal Kerja</h3>
+      <div class="toolbar-actions">
+        <input type="month" id="filterBulan" title="Filter berdasarkan bulan">
+        <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
+      </div>
+    </div>
+
     <div id="daftarJurnal" class="loading">Memuat data jurnal...</div>
   </div>
 
@@ -55,8 +89,12 @@
     const supabaseKey = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
     const db = createClient(supabaseUrl, supabaseKey);
 
+    let semuaDataJurnal = [];
+
     document.getElementById('tanggal').valueAsDate = new Date();
     document.getElementById('btnSimpan').addEventListener('click', simpanJurnal);
+    document.getElementById('filterBulan').addEventListener('change', tampilkanJurnal);
+    document.getElementById('btnCetak').addEventListener('click', () => window.print());
 
     async function muatJurnal() {
       const container = document.getElementById('daftarJurnal');
@@ -71,12 +109,32 @@
         return;
       }
 
-      if (!data || data.length === 0) {
-        container.innerHTML = '<p class="loading">Belum ada catatan jurnal. Silakan isi form di atas.</p>';
+      semuaDataJurnal = data || [];
+      tampilkanJurnal();
+    }
+
+    function tampilkanJurnal() {
+      const container = document.getElementById('daftarJurnal');
+      const bulanDipilih = document.getElementById('filterBulan').value;
+      const subjudul = document.getElementById('subjudulCetak');
+
+      let dataTampil = semuaDataJurnal;
+
+      if (bulanDipilih) {
+        dataTampil = semuaDataJurnal.filter(item => item.tanggal.startsWith(bulanDipilih));
+        const [tahun, bulan] = bulanDipilih.split('-');
+        const namaBulan = new Date(tahun, bulan - 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        subjudul.innerText = `Periode: ${namaBulan}`;
+      } else {
+        subjudul.innerText = 'Semua Periode';
+      }
+
+      if (dataTampil.length === 0) {
+        container.innerHTML = '<p class="loading">Tidak ada catatan jurnal untuk periode ini.</p>';
         return;
       }
 
-      container.innerHTML = data.map(item => `
+      container.innerHTML = dataTampil.map(item => `
         <div class="jurnal-item">
           <div class="jurnal-header">
             <span class="tanggal">📅 ${formatTanggal(item.tanggal)}</span>
