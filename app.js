@@ -4,25 +4,26 @@ const sbKey = 'sb_publishable_nfB4A6XRJ8tY4CyNPFhPYA_m2Ok0VTi';
 
 const { createClient } = await import(cdnUrl);
 const db = createClient(sbUrl, sbKey);
-let semuaData = [];
+let semuaData = new Array();
+let currentUserEmail = '';
 let editId = null;
 let editOldFoto = null;
 
-const liburNasional = [
+const liburNasional = new Array(
   '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19','2026-03-20','2026-03-21','2026-03-23','2026-03-24',
   '2026-04-03','2026-04-05','2026-05-01','2026-05-14','2026-05-15','2026-05-27','2026-05-28','2026-05-31','2026-06-01','2026-06-16',
   '2026-08-17','2026-08-25','2026-12-24','2026-12-25',
   '2027-01-01','2027-01-05','2027-02-05','2027-02-06','2027-03-08','2027-03-09','2027-03-10','2027-03-11','2027-03-12','2027-03-15',
   '2027-03-25','2027-03-26','2027-03-28','2027-05-01','2027-05-06','2027-05-17','2027-05-18','2027-05-19','2027-05-20','2027-06-01',
   '2027-06-06','2027-08-15','2027-08-17','2027-12-24','2027-12-25','2027-12-26'
-];
+);
 
 function hitungTanggalTtd(ymStr) {
   let tahun, bulan;
   if (ymStr && ymStr.includes('-')) {
     const parts = ymStr.split('-');
-    tahun = parseInt(parts[0], 10);
-    bulan = parseInt(parts[1], 10);
+    tahun = parseInt(parts.at(0), 10);
+    bulan = parseInt(parts.at(1), 10);
   } else {
     const now = new Date();
     tahun = now.getFullYear();
@@ -59,8 +60,7 @@ function kompresGambar(file) {
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         canvas.toBlob(function(blob) { resolve(blob || file); }, 'image/jpeg', 0.75);
       };
       img.src = e.target.result;
@@ -68,14 +68,44 @@ function kompresGambar(file) {
     reader.readAsDataURL(file);
   });
 }
+async function cekSesi() {
+  const res = await db.auth.getSession();
+  const session = res.data.session;
+  if (session && session.user) {
+    currentUserEmail = session.user.email;
+    document.getElementById('activeUserEmail').textContent = currentUserEmail;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    muatJurnal();
+  } else {
+    document.getElementById('loginView').style.display = 'block';
+    document.getElementById('appView').style.display = 'none';
+  }
+}
 
-const profilFields = ['unitKerja', 'namaPegawai', 'pinPegawai', 'nipPegawai', 'jabatan', 'namaKepsek', 'nipKepsek'];
+document.getElementById('btnLogin').onclick = async function() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('btnLogin');
+  if (!email || !password) { msg.textContent = 'Email dan password wajib diisi.'; return; }
+  btn.disabled = true; btn.textContent = 'Memeriksa...'; msg.textContent = '';
+  const res = await db.auth.signInWithPassword({ email: email, password: password });
+  btn.disabled = false; btn.textContent = 'Masuk';
+  if (res.error) { msg.textContent = 'Login gagal: ' + res.error.message; } else { cekSesi(); }
+};
+
+document.getElementById('btnLogout').onclick = async function() {
+  await db.auth.signOut();
+  cekSesi();
+};
+
+const profilFields = new Array('unitKerja', 'namaPegawai', 'nipPegawai', 'jabatan', 'namaKepsek', 'nipKepsek');
 profilFields.forEach(function(id) {
   const el = document.getElementById(id);
   el.value = localStorage.getItem('jurnal_' + id) || '';
   el.addEventListener('input', function() {
     localStorage.setItem('jurnal_' + id, el.value);
-    if (id === 'namaPegawai' || id === 'pinPegawai') tampilkanJurnal();
   });
 });
 
@@ -105,34 +135,32 @@ async function muatJurnal() {
     tbody.innerHTML = '<tr><td colspan="6" style="color:red;text-align:center;">Gagal memuat: ' + res.error.message + '</td></tr>';
     return;
   }
-  semuaData = res.data || [];
+  semuaData = res.data || new Array();
   tampilkanJurnal();
 }
+
 function parseItem(item) {
   let teks = item.kegiatan || '';
-  let user = '';
-  let pin = '';
+  let emailOwner = '';
   let lokasi = '-';
   let status = 'Selesai';
+  const mailMatch = teks.match(/^\[\[MAIL:(.*?)\]\]/);
+  if (mailMatch) { emailOwner = mailMatch.at(1); teks = teks.slice(mailMatch.at(0).length); }
   const userMatch = teks.match(/^\[\[USR:(.*?)\]\]/);
-  if (userMatch) { user = userMatch[1]; teks = teks.slice(userMatch[0].length); }
+  if (userMatch) { teks = teks.slice(userMatch.at(0).length); }
   const pinMatch = teks.match(/^\[\[PIN:(.*?)\]\]/);
-  if (pinMatch) { pin = pinMatch[1]; teks = teks.slice(pinMatch[0].length); }
+  if (pinMatch) { teks = teks.slice(pinMatch.at(0).length); }
   const lokMatch = teks.match(/^\[\[LOK:(.*?)\]\]/);
-  if (lokMatch) { lokasi = lokMatch[1] || '-'; teks = teks.slice(lokMatch[0].length); }
+  if (lokMatch) { lokasi = lokMatch.at(1) || '-'; teks = teks.slice(lokMatch.at(0).length); }
   if (teks.startsWith('[Proses] ')) { status = 'Proses'; teks = teks.slice(9); }
-  return { id: item.id, tanggal: item.tanggal, foto_url: item.foto_url, user: user, pin: pin, lokasi: lokasi, status: status, teks: teks };
+  return { id: item.id, tanggal: item.tanggal, foto_url: item.foto_url, emailOwner: emailOwner, lokasi: lokasi, status: status, teks: teks };
 }
-
 function getFilteredData() {
   const bulan = document.getElementById('filterBulan').value;
-  const aktifUser = document.getElementById('namaPegawai').value.trim().toLowerCase();
-  const aktifPin = document.getElementById('pinPegawai').value.trim();
   return semuaData.map(parseItem).filter(function(d) {
     const cocokBulan = bulan ? d.tanggal.startsWith(bulan) : true;
-    const cocokUser = aktifUser ? (d.user.toLowerCase() === aktifUser || d.user === '') : true;
-    const cocokPin = d.pin ? (d.pin === aktifPin) : true;
-    return cocokBulan && cocokUser && cocokPin;
+    const cocokAkun = d.emailOwner ? (d.emailOwner.toLowerCase() === currentUserEmail.toLowerCase()) : true;
+    return cocokBulan && cocokAkun;
   });
 }
 
@@ -142,21 +170,21 @@ function tampilkanJurnal() {
   tbody.innerHTML = '';
 
   const filtered = getFilteredData();
-  const acuanBulan = bulan || (filtered.length > 0 ? filtered[filtered.length - 1].tanggal.slice(0, 7) : '');
+  const acuanBulan = bulan || (filtered.length > 0 ? filtered.at(-1).tanggal.slice(0, 7) : '');
   const tglOtomatis = hitungTanggalTtd(acuanBulan);
   document.getElementById('outTglTtd').textContent = tglOtomatis;
   document.getElementById('previewTtd').textContent = 'TTD: Blitar, ' + tglOtomatis;
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="loading">Tidak ada data jurnal (pastikan Nama Pegawai & PIN sesuai).</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="loading">Belum ada catatan jurnal untuk akun/periode ini.</td></tr>';
     return;
   }
 
-  const grupTanggal = [];
+  const grupTanggal = new Array();
   const mapTanggal = {};
   filtered.forEach(function(item) {
     if (!mapTanggal[item.tanggal]) {
-      mapTanggal[item.tanggal] = { tanggal: item.tanggal, items: [] };
+      mapTanggal[item.tanggal] = { tanggal: item.tanggal, items: new Array() };
       grupTanggal.push(mapTanggal[item.tanggal]);
     }
     mapTanggal[item.tanggal].items.push(item);
@@ -176,8 +204,8 @@ function tampilkanJurnal() {
     const tdFoto = document.createElement('td');
     const fotoWrap = document.createElement('div'); fotoWrap.className = 'foto-wrap';
 
-    const lokasiUnik = [...new Set(grup.items.map(function(i) { return i.lokasi; }))];
-    const statusUnik = [...new Set(grup.items.map(function(i) { return i.status; }))];
+    const lokasiUnik = Array.from(new Set(grup.items.map(function(i) { return i.lokasi; })));
+    const statusUnik = Array.from(new Set(grup.items.map(function(i) { return i.status; })));
 
     grup.items.forEach(function(it, i) {
       const prefix = multi ? (i + 1) + '. ' : '';
@@ -209,8 +237,8 @@ function tampilkanJurnal() {
       }
     });
 
-    if (lokasiUnik.length === 1) tdLok.textContent = lokasiUnik[0];
-    if (statusUnik.length === 1) tdStatus.textContent = statusUnik[0];
+    if (lokasiUnik.length === 1) tdLok.textContent = lokasiUnik.at(0);
+    if (statusUnik.length === 1) tdStatus.textContent = statusUnik.at(0);
     if (fotoWrap.children.length > 0) tdFoto.appendChild(fotoWrap); else tdFoto.textContent = '-';
 
     tr.append(tdNo, tdTgl, tdDesc, tdLok, tdStatus, tdFoto);
@@ -251,13 +279,10 @@ function hapusFileStorage(url) {
   if (!url) return Promise.resolve();
   const bagian = url.split('/bukti-jurnal/');
   if (bagian.length < 2) return Promise.resolve();
-  const namaFile = decodeURIComponent(bagian[1]);
-  return db.storage.from('bukti-jurnal').remove([namaFile]);
+  return db.storage.from('bukti-jurnal').remove(new Array(decodeURIComponent(bagian.at(1))));
 }
 
 async function simpanJurnal() {
-  const namaPegawai = document.getElementById('namaPegawai').value.trim();
-  const pinPegawai = document.getElementById('pinPegawai').value.trim();
   const tanggal = document.getElementById('tanggal').value;
   const lokasi = document.getElementById('lokasi').value.trim() || '-';
   const status = document.getElementById('status').value;
@@ -266,14 +291,12 @@ async function simpanJurnal() {
   const hapusFotoLama = document.getElementById('chkHapusFoto').checked;
   const btn = document.getElementById('btnSimpan');
 
-  if (!namaPegawai) { alert('Isi Nama Pegawai terlebih dahulu pada menu Identitas Pegawai!'); return; }
   if (!tanggal || !raw) { alert('Tanggal dan Deskripsi wajib diisi!'); return; }
 
   localStorage.setItem('jurnal_lastLokasi', lokasi);
-  const tagUser = '[[USR:' + namaPegawai + ']]';
-  const tagPin = pinPegawai ? '[[PIN:' + pinPegawai + ']]' : '';
+  const tagMail = '[[MAIL:' + currentUserEmail + ']]';
   const tagLok = '[[LOK:' + lokasi + ']]';
-  const kegiatan = tagUser + tagPin + tagLok + (status === 'Proses' ? '[Proses] ' + raw : raw);
+  const kegiatan = tagMail + tagLok + (status === 'Proses' ? '[Proses] ' + raw : raw);
 
   btn.disabled = true; btn.innerText = 'Memproses...';
 
@@ -303,7 +326,7 @@ async function simpanJurnal() {
       alert('Perubahan jurnal berhasil disimpan!');
       batalEdit();
     } else {
-      const insRes = await db.from('jurnal').insert([{ tanggal: tanggal, kegiatan: kegiatan, foto_url: fotoUrl }]);
+      const insRes = await db.from('jurnal').insert(new Array({ tanggal: tanggal, kegiatan: kegiatan, foto_url: fotoUrl }));
       if (insRes.error) throw insRes.error;
       document.getElementById('kegiatan').value = '';
       fileInput.value = '';
@@ -335,11 +358,11 @@ function exportCsv() {
     const lok = '"' + r.lokasi.replace(/"/g, '""') + '"';
     csv += (i + 1) + ',' + r.tanggal + ',' + desc + ',' + lok + ',' + r.status + ',' + (r.foto_url || '-') + '\n';
   });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'Jurnal_Kegiatan_' + (document.getElementById('filterBulan').value || 'Semua') + '.csv';
   a.click();
 }
 
-muatJurnal();
+cekSesi();
