@@ -7,7 +7,7 @@
   <style>
     body { font-family: Arial, sans-serif; max-width: 920px; margin: 20px auto; padding: 0 15px; background: #f0f2f5; color: #1c1e21; }
     .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
-    h2, h3 { margin-top: 0; color: #8b0000; margin-bottom: 12px; font-size: 18px; }
+    h2, h3 { margin: 0 0 12px 0; color: #8b0000; font-size: 18px; }
     label { display: block; margin-top: 10px; font-weight: 600; font-size: 13px; }
     input, textarea, select, button { width: 100%; padding: 9px 11px; margin-top: 4px; border: 1px solid #ccd0d5; border-radius: 8px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -44,13 +44,16 @@
     table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     table.tabel-jurnal th, table.tabel-jurnal td { border: 1px solid #333; padding: 8px 7px; vertical-align: top; }
     table.tabel-jurnal th { background-color: #8b0000; color: white; text-align: center; font-weight: bold; }
-    table.tabel-jurnal td:first-child { text-align: center; width: 32px; }
-    table.tabel-jurnal td:nth-child(2) { width: 135px; }
-    table.tabel-jurnal td:nth-child(4) { width: 115px; }
-    table.tabel-jurnal td:nth-child(5) { text-align: center; width: 70px; }
-    table.tabel-jurnal td:last-child { text-align: center; width: 125px; }
+    table.tabel-jurnal td:first-child { text-align: center; width: 28px; }
+    table.tabel-jurnal td:nth-child(2) { width: 108px; }
+    table.tabel-jurnal td:nth-child(4) { width: 85px; }
+    table.tabel-jurnal td:nth-child(5) { text-align: center; width: 56px; }
+    table.tabel-jurnal td:last-child { text-align: center; width: 115px; }
     .item-baris { margin-bottom: 6px; white-space: pre-wrap; line-height: 1.4; }
     .item-baris:last-child { margin-bottom: 0; }
+    ol.list-kegiatan { margin: 0; padding-left: 18px; }
+    ol.list-kegiatan li { margin-bottom: 5px; white-space: pre-wrap; line-height: 1.4; }
+    ol.list-kegiatan li:last-child { margin-bottom: 0; }
     .foto-wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
     .foto-thumb { max-width: 115px; max-height: 115px; width: auto; height: auto; object-fit: contain; border-radius: 3px; border: 1px solid #ccc; display: block; }
     @media print {
