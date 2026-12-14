@@ -8,6 +8,7 @@ let semuaData = new Array();
 let currentUserEmail = '';
 let editId = null;
 let editOldFoto = null;
+let selectedFile = null;
 
 const liburNasional = new Array(
   '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19','2026-03-20','2026-03-21','2026-03-23','2026-03-24',
@@ -100,6 +101,29 @@ document.getElementById('btnLogout').onclick = async function() {
   cekSesi();
 };
 
+document.getElementById('btnBukaPass').onclick = function() {
+  document.getElementById('boxGantiPass').style.display = 'block';
+  document.getElementById('newPasswordInput').value = '';
+};
+
+document.getElementById('btnBatalPass').onclick = function() {
+  document.getElementById('boxGantiPass').style.display = 'none';
+};
+
+document.getElementById('btnSimpanPass').onclick = async function() {
+  const newPass = document.getElementById('newPasswordInput').value;
+  if (!newPass || newPass.length < 6) { alert('Password baru minimal 6 karakter!'); return; }
+  const btn = document.getElementById('btnSimpanPass');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+  const res = await db.auth.updateUser({ password: newPass });
+  btn.disabled = false; btn.textContent = 'Simpan Password Baru';
+  if (res.error) { alert('Gagal ganti password: ' + res.error.message); }
+  else {
+    alert('Password berhasil diperbarui!');
+    document.getElementById('boxGantiPass').style.display = 'none';
+  }
+};
+
 const profilFields = new Array('unitKerja', 'namaPegawai', 'nipPegawai', 'jabatan', 'namaKepsek', 'nipKepsek');
 profilFields.forEach(function(id) {
   const el = document.getElementById(id);
@@ -108,6 +132,18 @@ profilFields.forEach(function(id) {
     localStorage.setItem('jurnal_' + id, el.value);
   });
 });
+
+document.getElementById('btnKamera').onclick = function() { document.getElementById('fotoKamera').click(); };
+document.getElementById('btnGaleri').onclick = function() { document.getElementById('fotoGaleri').click(); };
+function handlePilihFoto(e) {
+  const f = e.target.files.item(0);
+  if (f) {
+    selectedFile = f;
+    document.getElementById('infoFotoTerpilih').textContent = '✅ Foto siap upload: ' + f.name;
+  }
+}
+document.getElementById('fotoKamera').onchange = handlePilihFoto;
+document.getElementById('fotoGaleri').onchange = handlePilihFoto;
 
 document.getElementById('lokasi').value = localStorage.getItem('jurnal_lastLokasi') || document.getElementById('unitKerja').value || '';
 document.getElementById('tanggal').valueAsDate = new Date();
@@ -138,7 +174,6 @@ async function muatJurnal() {
   semuaData = res.data || new Array();
   tampilkanJurnal();
 }
-
 function parseItem(item) {
   let teks = item.kegiatan || '';
   let emailOwner = '';
@@ -155,6 +190,7 @@ function parseItem(item) {
   if (teks.startsWith('[Proses] ')) { status = 'Proses'; teks = teks.slice(9); }
   return { id: item.id, tanggal: item.tanggal, foto_url: item.foto_url, emailOwner: emailOwner, lokasi: lokasi, status: status, teks: teks };
 }
+
 function getFilteredData() {
   const bulan = document.getElementById('filterBulan').value;
   return semuaData.map(parseItem).filter(function(d) {
@@ -249,6 +285,8 @@ function tampilkanJurnal() {
 function mulaiEdit(item) {
   editId = item.id;
   editOldFoto = item.foto_url;
+  selectedFile = null;
+  document.getElementById('infoFotoTerpilih').textContent = '';
   document.getElementById('judulForm').textContent = 'Edit Jurnal Kegiatan';
   document.getElementById('tanggal').value = item.tanggal;
   document.getElementById('lokasi').value = item.lokasi === '-' ? '' : item.lokasi;
@@ -265,9 +303,12 @@ function mulaiEdit(item) {
 function batalEdit() {
   editId = null;
   editOldFoto = null;
+  selectedFile = null;
   document.getElementById('judulForm').textContent = 'Input Jurnal Kegiatan';
   document.getElementById('kegiatan').value = '';
-  document.getElementById('foto').value = '';
+  document.getElementById('fotoKamera').value = '';
+  document.getElementById('fotoGaleri').value = '';
+  document.getElementById('infoFotoTerpilih').textContent = '';
   document.getElementById('btnSimpan').textContent = 'Simpan Jurnal';
   document.getElementById('btnBatalEdit').style.display = 'none';
   document.getElementById('labelFoto').textContent = 'Foto Bukti Kegiatan (Otomatis Dikompres)';
@@ -287,7 +328,6 @@ async function simpanJurnal() {
   const lokasi = document.getElementById('lokasi').value.trim() || '-';
   const status = document.getElementById('status').value;
   const raw = document.getElementById('kegiatan').value.trim();
-  const fileInput = document.getElementById('foto');
   const hapusFotoLama = document.getElementById('chkHapusFoto').checked;
   const btn = document.getElementById('btnSimpan');
 
@@ -302,7 +342,7 @@ async function simpanJurnal() {
 
   try {
     let fotoUrl = editId ? (hapusFotoLama ? null : editOldFoto) : null;
-    const file = fileInput.files.item(0);
+    const file = selectedFile;
 
     if (editId && hapusFotoLama && editOldFoto) {
       await hapusFileStorage(editOldFoto);
@@ -329,7 +369,10 @@ async function simpanJurnal() {
       const insRes = await db.from('jurnal').insert(new Array({ tanggal: tanggal, kegiatan: kegiatan, foto_url: fotoUrl }));
       if (insRes.error) throw insRes.error;
       document.getElementById('kegiatan').value = '';
-      fileInput.value = '';
+      selectedFile = null;
+      document.getElementById('fotoKamera').value = '';
+      document.getElementById('fotoGaleri').value = '';
+      document.getElementById('infoFotoTerpilih').textContent = '';
       alert('Jurnal berhasil disimpan!');
     }
     muatJurnal();
@@ -352,13 +395,15 @@ async function hapusJurnal(id) {
 function exportCsv() {
   const rows = getFilteredData();
   if (rows.length === 0) { alert('Tidak ada data untuk diunduh.'); return; }
-  let csv = 'No,Tanggal,Deskripsi Kegiatan,Lokasi,Status,Link Foto\n';
+  const q = String.fromCharCode(34);
+  const nl = String.fromCharCode(10);
+  const lines = new Array('No,Tanggal,Deskripsi Kegiatan,Lokasi,Status,Link Foto');
   rows.forEach(function(r, i) {
-    const desc = '"' + r.teks.replace(/"/g, '""').replace(/\n/g, ' ') + '"';
-    const lok = '"' + r.lokasi.replace(/"/g, '""') + '"';
-    csv += (i + 1) + ',' + r.tanggal + ',' + desc + ',' + lok + ',' + r.status + ',' + (r.foto_url || '-') + '\n';
+    const desc = q + r.teks.split(q).join(q + q).split(nl).join(' ') + q;
+    const lok = q + r.lokasi.split(q).join(q + q) + q;
+    lines.push((i + 1) + ',' + r.tanggal + ',' + desc + ',' + lok + ',' + r.status + ',' + (r.foto_url || '-'));
   });
-  const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(new Array(lines.join(nl)), { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'Jurnal_Kegiatan_' + (document.getElementById('filterBulan').value || 'Semua') + '.csv';
