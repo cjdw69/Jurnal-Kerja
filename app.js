@@ -184,8 +184,11 @@ function tampilkanJurnal() {
     const tr = document.createElement('tr');
     const multi = grup.items.length > 1;
     const tdNo = document.createElement('td'); tdNo.textContent = idx + 1;
+    const dt = new Date(grup.tanggal + 'T00:00:00');
+    const hari = dt.toLocaleDateString('id-ID', { weekday: 'long' }) + ',';
+    const tglStr = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     const tdTgl = document.createElement('td');
-    tdTgl.textContent = new Date(grup.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    tdTgl.append(hari, document.createElement('br'), tglStr);
 
     const tdDesc = document.createElement('td'), tdLok = document.createElement('td'), tdStatus = document.createElement('td'), tdFoto = document.createElement('td');
     const fotoWrap = document.createElement('div'); fotoWrap.className = 'foto-wrap';
