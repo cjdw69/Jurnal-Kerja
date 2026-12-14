@@ -19,8 +19,10 @@
     .btn-row { display: flex; gap: 10px; margin-top: 16px; }
     .btn-row button { margin-top: 0; }
     .btn-batal { background: #6c757d; display: none; }
-    .btn-logout { background: #495057; width: auto; margin: 0; padding: 6px 12px; font-size: 12px; }
-    .user-bar { display: flex; justify-content: space-between; align-items: center; background: #fff3f3; border: 1px solid #f5c2c7; padding: 10px 15px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; }
+    .btn-pass { background: #0d6efd; width: auto; margin: 0; padding: 6px 11px; font-size: 12px; }
+    .btn-logout { background: #495057; width: auto; margin: 0; padding: 6px 11px; font-size: 12px; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #fff3f3; border: 1px solid #f5c2c7; padding: 10px 15px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; }
+    .user-actions { display: flex; gap: 6px; }
     .login-box { max-width: 400px; margin: 60px auto; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 12px; }
     .toolbar h3 { margin: 0; }
@@ -35,7 +37,9 @@
     .opsi-foto-edit { display: none; margin-top: 6px; font-size: 12px; color: #cf222e; }
     .opsi-foto-edit input { width: auto; margin-right: 6px; }
     .loading { text-align: center; color: #65676b; padding: 20px 0; }
-    .kop-laporan, .ttd-laporan { display: none; }
+    .kop-laporan, .ttd-laporan, .print-spacer { display: none; }
+    .print-layout { width: 100%; border-collapse: collapse; }
+    .print-layout > tbody > tr > td { padding: 0; border: none; }
     .table-wrapper { overflow-x: auto; }
     table.tabel-jurnal { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     table.tabel-jurnal th, table.tabel-jurnal td { border: 1px solid #333; padding: 8px 7px; vertical-align: top; }
@@ -50,9 +54,10 @@
     .foto-wrap { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; }
     .foto-thumb { max-width: 115px; max-height: 115px; width: auto; height: auto; object-fit: contain; border-radius: 3px; border: 1px solid #ccc; display: block; }
     @media print {
-      @page { size: 21.5cm 33cm portrait; margin: 2cm; }
-      body { background: white; margin: 0; padding: 0; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      @page { size: 21.5cm 33cm portrait; margin: 0; }
+      body { background: white; margin: 0; padding: 0 2cm; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print, .toolbar, .aksi-group, .user-bar { display: none !important; }
+      .print-spacer { display: block; height: 2cm; }
       .card { box-shadow: none; padding: 0; margin: 0; }
       .kop-laporan { display: block; margin-bottom: 14px; }
       .kop-judul { text-align: center; color: #8b0000; font-size: 15px; font-weight: bold; line-height: 1.35; margin-bottom: 12px; }
@@ -84,7 +89,20 @@
   <div id="appView" style="display:none;">
     <div class="user-bar no-print">
       <span>Akun aktif: <strong id="activeUserEmail"></strong></span>
-      <button type="button" class="btn-logout" id="btnLogout">Keluar (Logout)</button>
+      <div class="user-actions">
+        <button type="button" class="btn-pass" id="btnBukaPass">🔑 Ganti Password</button>
+        <button type="button" class="btn-logout" id="btnLogout">Keluar (Logout)</button>
+      </div>
+    </div>
+
+    <div id="boxGantiPass" class="card no-print" style="display:none; border: 1px solid #b6d4fe;">
+      <h2>Ganti Password Akun</h2>
+      <label>Password Baru (Minimal 6 karakter)</label>
+      <input type="password" id="newPasswordInput" placeholder="Ketik password baru">
+      <div class="btn-row">
+        <button type="button" id="btnSimpanPass" style="background:#0d6efd;">Simpan Password Baru</button>
+        <button type="button" id="btnBatalPass" style="background:#6c757d;">Batal</button>
+      </div>
     </div>
 
     <div class="card no-print">
@@ -141,7 +159,13 @@
       <label>Deskripsi Kegiatan</label>
       <textarea id="kegiatan" rows="3" placeholder="Tulis rincian kegiatan..." required></textarea>
       <label id="labelFoto">Foto Bukti Kegiatan (Otomatis Dikompres)</label>
-      <input type="file" id="foto" accept="image/*">
+      <div class="grid-2" style="margin-top:4px;">
+        <button type="button" id="btnKamera" style="background:#0d6efd; margin-top:0;">📷 Ambil dari Kamera</button>
+        <button type="button" id="btnGaleri" style="background:#6c757d; margin-top:0;">🖼️ Pilih dari Galeri</button>
+      </div>
+      <input type="file" id="fotoKamera" accept="image/*" capture="environment" style="display:none;">
+      <input type="file" id="fotoGaleri" accept="image/*" style="display:none;">
+      <div id="infoFotoTerpilih" style="font-size:12.5px; color:#198754; margin-top:6px; font-weight:600;"></div>
       <label class="opsi-foto-edit" id="boxHapusFoto">
         <input type="checkbox" id="chkHapusFoto"> Hapus foto lama pada kegiatan ini
       </label>
@@ -151,56 +175,66 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="kop-laporan">
-        <div class="kop-judul">LAPORAN JURNAL KEGIATAN<br>TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN</div>
-        <table class="identitas-table">
-          <tr><td style="width:115px;">Unit Kerja</td><td>: <span id="outUnit"></span></td></tr>
-          <tr><td>Nama Pegawai</td><td>: <span id="outNama"></span></td></tr>
-          <tr><td>NIP Pegawai</td><td>: <span id="outNip"></span></td></tr>
-          <tr><td>Jabatan</td><td>: <span id="outJabatan"></span></td></tr>
-        </table>
-      </div>
-      <div class="toolbar">
-        <h3>Daftar Jurnal Kegiatan</h3>
-        <div class="toolbar-actions">
-          <span class="info-ttd" id="previewTtd">TTD: Blitar, ...</span>
-          <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
-          <button class="btn-csv" id="btnCsv" title="Download Cadangan Excel">📊 Excel</button>
-          <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
-        </div>
-      </div>
-      <div class="table-wrapper">
-        <table class="tabel-jurnal">
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Hari/Tanggal</th>
-              <th>Deskripsi Kegiatan</th>
-              <th>Lokasi</th>
-              <th>Status</th>
-              <th>Foto</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyJurnal">
-            <tr><td colspan="6" class="loading">Memuat data jurnal...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="ttd-laporan">
-        <div class="ttd-box">
-          Mengetahui,<br>Kepala Sekolah
-          <div class="ttd-space"></div>
-          <strong id="outKepsek"></strong><br>NIP. <span id="outNipKepsek"></span>
-        </div>
-        <div class="ttd-box">
-          Blitar, <span id="outTglTtd"></span><br>
-          <span id="outJabatanTtd"></span>
-          <div class="ttd-space"></div>
-          <strong id="outNamaTtd"></strong><br>NIP. <span id="outNipTtd"></span>
-        </div>
-      </div>
-    </div>
+    <table class="print-layout">
+      <thead><tr><td><div class="print-spacer"></div></td></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="card">
+              <div class="kop-laporan">
+                <div class="kop-judul">LAPORAN JURNAL KEGIATAN<br>TENAGA KEPENDIDIKAN SATUAN PENDIDIKAN</div>
+                <table class="identitas-table">
+                  <tr><td style="width:115px;">Unit Kerja</td><td>: <span id="outUnit"></span></td></tr>
+                  <tr><td>Nama Pegawai</td><td>: <span id="outNama"></span></td></tr>
+                  <tr><td>NIP Pegawai</td><td>: <span id="outNip"></span></td></tr>
+                  <tr><td>Jabatan</td><td>: <span id="outJabatan"></span></td></tr>
+                </table>
+              </div>
+              <div class="toolbar">
+                <h3>Daftar Jurnal Kegiatan</h3>
+                <div class="toolbar-actions">
+                  <span class="info-ttd" id="previewTtd">TTD: Blitar, ...</span>
+                  <input type="month" id="filterBulan" title="Pilih Bulan Laporan">
+                  <button class="btn-csv" id="btnCsv" title="Download Cadangan Excel">📊 Excel</button>
+                  <button class="btn-cetak" id="btnCetak">🖨️ Cetak / PDF</button>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table class="tabel-jurnal">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Hari/Tanggal</th>
+                      <th>Deskripsi Kegiatan</th>
+                      <th>Lokasi</th>
+                      <th>Status</th>
+                      <th>Foto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyJurnal">
+                    <tr><td colspan="6" class="loading">Memuat data jurnal...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="ttd-laporan">
+                <div class="ttd-box">
+                  Mengetahui,<br>Kepala Sekolah
+                  <div class="ttd-space"></div>
+                  <strong id="outKepsek"></strong><br>NIP. <span id="outNipKepsek"></span>
+                </div>
+                <div class="ttd-box">
+                  Blitar, <span id="outTglTtd"></span><br>
+                  <span id="outJabatanTtd"></span>
+                  <div class="ttd-space"></div>
+                  <strong id="outNamaTtd"></strong><br>NIP. <span id="outNipTtd"></span>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot><tr><td><div class="print-spacer"></div></td></tr></tfoot>
+    </table>
   </div>
 
   <script type="module" src="./app.js"></script>
